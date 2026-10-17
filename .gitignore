@@ -85,3 +85,15 @@ tools/*.py
 !tools/make_demo_fragment.py
 !tools/build_species_catalog.py
 !tools/extract_template_signs.py
+!tools/build_mos_assortment.py
+!tools/build_name_model.py
+
+# Квадраты OpenStreetMap для 3D-вида без сети (tools/osm_moscow.py): 35 МБ, в образ - да, в git - нет.
+data/osm/*
+!data/osm/README.md
+
+# Чужие решения задачи GREEN 2026 №3 для разбора (клоны, у каждого свой .git)
+other/
+
+# Рабочие папки исполнения планов (superpowers)
+.superpowers/
