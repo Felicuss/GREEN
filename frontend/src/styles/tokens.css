@@ -1,0 +1,283 @@
+/* Токены. Интерфейс - тёплый лист и чернила, поверхности различаются ступенью тона; тёмная тема
+   «графит и кость» - по переключателю. Токены подосновы (--c-*, --sign-*, --map-sheet) - вид самого
+   плана, редизайн интерфейса их не меняет. Имена прежние: их читает движок карты через
+   getComputedStyle (src/map/palette.ts). */
+:root {
+  color-scheme: light;
+  --is-dark: 0;
+
+  /* Интерфейс: тёплый лист без желтизны, поверхности отличаются ступенью тона, а не линией
+     и тенью. Чернила - на тексте и главной кнопке; цвет оставлен данным карты. */
+  --ground: #f1ede5;
+  --panel: #fbfaf7;
+  --panel-2: #f2eee6;
+  --panel-3: #e7e1d5;
+  --hair: #e4ded2;
+  --hair-2: #c8bfad;
+  --bone: #1c1a16;
+  --bone-2: #4d473d;
+  --bone-3: #696255;
+  --inverse: #fbfaf7;
+  /* Отметка выбранного на карте. Ахроматична намеренно: любой цветной контур читался бы
+     как ещё один класс объектов. Подложка под ней - цвет бумаги. */
+  --accent: #2b2620;
+  --accent-halo: #fbf7ee;
+  /* Кромка поверхностей: тон, а не чернила. */
+  --edge: #e4ded2;
+  /* Знак сервиса - единственный собственный цвет интерфейса, в кнопках и состояниях его нет:
+     зелёный на карте значит посадку. */
+  --brand: #1f5136;
+
+  --ok: #3d7a4e;
+  --warn: #946214;
+  --bad: #a8402f;
+
+  /* Подоснова. Значения читает палитра карты (src/map/palette.ts) через getComputedStyle. */
+  --c-curb: #2d2a22;
+  --c-pavement: #8c8272;
+  --c-building: #3b3128;
+  --c-building-fill: #dcc49c;
+  --c-building-hatch: rgba(125, 92, 52, 0.42);
+  --c-shadow: rgba(92, 74, 44, 0.24);
+  --c-lawn: #cfdfb2;
+  --c-lawn-fill: #cfdfb2;
+  --c-lawn-blade: rgba(92, 128, 64, 0.42);
+  --c-asphalt: #dcd7ce;
+  --c-asphalt-speck: rgba(96, 88, 76, 0.26);
+  --c-road: #9a9181;
+  --c-fence: #8a7f6c;
+  --c-slope: #a58a62;
+  --c-boundary: #2b2620;
+  --c-water: #2f74b5;
+  --c-sewer: #7d5a3a;
+  --c-storm: #2f8f8f;
+  --c-heat: #b0661c;
+  --c-gas: #9a861a;
+  --c-power: #c0392b;
+  --c-telecom: #6f469a;
+  --c-utility: #7a7264;
+  --c-overhead: #b0306a;
+  --c-pole: #3a342c;
+  --c-existing: #8a866d;
+  --utility-opacity: 0.62;
+  --c-existing-crown: #d6d5bd;
+  --c-existing-shrub: #d9dcc0;
+  /* Газоны плана поверх травы карты покрытий: сохраняемый - тоном зелени, устраиваемый - тоном
+     соломы (газон ещё не засеян), контур у обоих один. */
+  --c-plan-lawn: rgba(74, 128, 62, 0.24);
+  --c-plan-lawn-new: rgba(182, 150, 58, 0.34);
+  --c-plan-lawn-edge: #4a7a3c;
+  --c-plan-flowerbed: rgba(184, 84, 120, 0.3);
+  --c-plan-flowerbed-edge: #9c3f66;
+  /* Зоны допустимости: холодный тон поверх травы - где дерево проходит все нормы; на
+     согласовании - янтарь, как кольцо такой посадки. */
+  --c-zone: rgba(46, 116, 168, 0.2);
+  --c-zone-edge: #2f6f9f;
+  --c-zone-approval: rgba(196, 136, 36, 0.24);
+  --c-zone-approval-edge: #b07a1e;
+  /* Карта уточнения объектов (/runs/:id/review): серый - контекст, оранжевый - выбранная
+     группа, красный - выбранный объект; подписи и выбранная подпись. */
+  --review-context: #8a918b;
+  --review-group: #b66100;
+  --review-object: #c41c2e;
+  --review-label: #3a4a40;
+  --review-label-active: #1f45c8;
+  /* Сетка чертёжного листа под планом: заметна только как фактура бумаги, спорить с линиями
+     подосновы ей нельзя. */
+  --grid: rgba(140, 116, 78, 0.16);
+  /* Лист под картой плана: в иллюстрации - бумага слайдов, в инженерном стиле - белый лист.
+     Задан числом, а не фоном страницы: вид плана не зависит от оформления интерфейса. */
+  --map-sheet: #efe6d2;
+  /* Условные знаки инженерного стиля (src/map/signs.ts): чернила и белая заливка знака, контур
+     кроны проектируемого дерева #007f00 (слой ГП_зелень_ОПС), кольцо хвойного сохраняемого
+     #00ff00 (ACI 3) - на светлом листе темнее, иначе не читается. */
+  --sign-ink: #141414;
+  --sign-paper: #ffffff;
+  --sign-crown: #1f7f2c;
+  --sign-crown-conifer: #0c4424;
+  --sign-conifer: #14b814;
+
+  --sans: 'Onest', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --map-font: 'Plex', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'PlexMono', ui-monospace, Consolas, 'Liberation Mono', monospace;
+
+  /* Шкала кеглей. Видимую работу делают две-три ступени: крупное число результата, текст и
+     подписи; ниже 12px не опускаемся. */
+  --fs-micro: 13px;
+  --fs-small: 13px;
+  --fs-body: 14px;
+  --fs-strong: 16px;
+  --fs-title: 20px;
+  --fs-metric: 44px;
+  --fs-display: clamp(40px, 4.6vw, 68px);
+
+  --gutter: clamp(16px, 3.5vw, 40px);
+  /* Шапка во всю ширину: в ней имя прогона и переход «План / 3D»; панели начинаются под ней. */
+  --bar: 52px;
+  /* Полоса рабочих кнопок внизу карты: панели обязаны остановиться над ней. */
+  --tools: 48px;
+  /* Поле между краем карты и тем, что плавает поверх неё. */
+  --inset: 12px;
+  /* Панели прогона прилегают к краям экрана: слева сводка, справа состав плана. */
+  --hud-left-w: 304px;
+  --hud-right-w: 340px;
+  --legend-h: 0px;
+
+  /* Радиусы: прилегающие панели без скругления, плавающие (полоса кнопок, окошки) - 12px,
+     кнопки и поля - 8px. */
+  --r-panel: 12px;
+  --r-control: 8px;
+  --glass: var(--panel);
+  --glass-filter: none;
+  --bone-hover: color-mix(in oklab, var(--bone) 84%, var(--inverse));
+  /* Тень - только у того, что действительно плавает над планом. */
+  --lift: 0 1px 2px rgba(40, 32, 20, 0.08), 0 12px 32px -12px rgba(40, 32, 20, 0.28);
+
+  /* Движение: выход быстрее входа, торможение на прибытии. */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.32, 0.64, 1);
+  --ease-in: cubic-bezier(0.5, 0, 0.75, 0);
+  --dur-1: 140ms;
+  --dur-2: 240ms;
+  --dur-3: 420ms;
+  --dur-4: 680ms;
+}
+
+/* Тёмная тема: план читается на ней так же, как в CAD. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --is-dark: 1;
+
+  --ground: #0f1113;
+  --panel: #16191c;
+  --panel-2: #1d2124;
+  --panel-3: #262a2e;
+  --hair: #272b30;
+  --hair-2: #3b4148;
+  --bone: #ecebe6;
+  --bone-2: #b1afa8;
+  --bone-3: #908d86;
+  --inverse: #0f1113;
+  --accent: #f4f1ea;
+  --accent-halo: #0e1013;
+  --edge: #272b30;
+  --brand: #7fc29a;
+
+  --ok: #6fae86;
+  --warn: #cfa14a;
+  --bad: #d97b6c;
+
+  --c-curb: #9aa0a8;
+  --c-pavement: #6c727a;
+  --c-building: #767c84;
+  --c-building-fill: rgba(118, 124, 132, 0.18);
+  --c-building-hatch: rgba(160, 166, 174, 0.2);
+  --c-shadow: rgba(0, 0, 0, 0.34);
+  --c-lawn: rgba(120, 150, 118, 0.14);
+  --c-lawn-fill: #1d2721;
+  --c-lawn-blade: rgba(128, 170, 116, 0.26);
+  --c-asphalt: #1b1f23;
+  --c-asphalt-speck: rgba(210, 214, 220, 0.08);
+  --c-road: #4b5158;
+  --c-fence: #6f757d;
+  --c-slope: #a38c6d;
+  --c-boundary: #e9e6e0;
+  --c-water: #4a9fdd;
+  --c-sewer: #a3815c;
+  --c-storm: #46b3b3;
+  --c-heat: #d08a3c;
+  --c-gas: #c4b13a;
+  --c-power: #e2604f;
+  --c-telecom: #a077cc;
+  --c-utility: #99a0a8;
+  --c-overhead: #e05a8a;
+  --c-pole: #c3c8cf;
+  --c-existing: #6bb076;
+  --utility-opacity: 1;
+  --c-existing-crown: #4b5347;
+  --c-existing-shrub: #4f5749;
+  --c-plan-lawn: rgba(111, 174, 134, 0.2);
+  --c-plan-lawn-new: rgba(207, 176, 90, 0.24);
+  --c-plan-lawn-edge: #7fb48a;
+  --c-plan-flowerbed: rgba(214, 128, 164, 0.24);
+  --c-plan-flowerbed-edge: #d48aab;
+  --c-zone: rgba(104, 170, 220, 0.2);
+  --c-zone-edge: #79b4df;
+  --c-zone-approval: rgba(230, 172, 76, 0.22);
+  --c-zone-approval-edge: #e2ad55;
+  --review-context: #5d646d;
+  --review-group: #e3902f;
+  --review-object: #f06070;
+  --review-label: #c3cbc6;
+  --review-label-active: #86a8ff;
+  --grid: rgba(233, 230, 224, 0.052);
+  --map-sheet: #0e1013;
+  --sign-ink: #ecebe6;
+  --sign-paper: #16191d;
+  --sign-crown: #5cbf6a;
+  --sign-crown-conifer: #a8e6b2;
+  --sign-conifer: #3ee63e;
+
+  --lift: 0 1px 2px rgba(0, 0, 0, 0.4), 0 16px 40px -14px rgba(0, 0, 0, 0.7);
+}
+
+/* Инженерный стиль карты - по умолчанию (атрибут data-map-style на <html> ставит index.html и
+   кнопка у кромки карты; без атрибута стиль тоже инженерный, src/map/style.ts). Подоснова - как
+   чертёж: плоские заливки без фактур и теней, линии приглушённым серым, цвета площадных - по
+   легенде проектировщиков пилота (Грузинская): газон #65ed7c, асфальт проезда #b2b2b3, борт
+   #4c2600, граница работ #ff0000 - на экране смягчены, но узнаваемы. Блок тёмной темы обязан
+   переопределять все те же токены: у него специфичность выше, а у светлого - та же, что у
+   тёмной темы. */
+:root:not([data-map-style='illustrated']) {
+  --map-sheet: #f7f7f4;
+  --c-curb: #5a3616;
+  --c-pavement: #8e8e8e;
+  --c-road: #7c7c7c;
+  --c-building: #4d4d4d;
+  --c-building-fill: #e4e4e1;
+  --c-building-hatch: transparent;
+  --c-shadow: transparent;
+  --c-lawn: #bde7c2;
+  --c-lawn-fill: #bde7c2;
+  --c-lawn-blade: transparent;
+  --c-asphalt: #d5d5d6;
+  --c-asphalt-speck: transparent;
+  --c-fence: #6b6b6b;
+  --c-slope: #8f7a5a;
+  --c-boundary: #e3261e;
+  --c-existing: #505050;
+  --utility-opacity: 0.8;
+  --c-plan-lawn: rgba(64, 200, 92, 0.32);
+  --c-plan-lawn-new: rgba(226, 247, 219, 0.94);
+  --c-plan-lawn-edge: #2f7d3f;
+  --c-plan-flowerbed: rgba(196, 70, 120, 0.34);
+  --c-plan-flowerbed-edge: #9a2f5e;
+  --grid: rgba(60, 60, 60, 0.05);
+}
+
+:root[data-theme='dark']:not([data-map-style='illustrated']) {
+  --map-sheet: #0e1013;
+  --c-curb: #b48c64;
+  --c-pavement: #6c727a;
+  --c-road: #5d636a;
+  --c-building: #8b9097;
+  --c-building-fill: #22262b;
+  --c-building-hatch: transparent;
+  --c-shadow: transparent;
+  --c-lawn: #1d3322;
+  --c-lawn-fill: #1d3322;
+  --c-lawn-blade: transparent;
+  --c-asphalt: #23272c;
+  --c-asphalt-speck: transparent;
+  --c-fence: #7a8088;
+  --c-slope: #a38c6d;
+  --c-boundary: #ff5a4a;
+  --c-existing: #9aa0a8;
+  --utility-opacity: 1;
+  --c-plan-lawn: rgba(90, 200, 110, 0.2);
+  --c-plan-lawn-new: rgba(170, 210, 160, 0.16);
+  --c-plan-lawn-edge: #6fbf7e;
+  --c-plan-flowerbed: rgba(226, 136, 176, 0.24);
+  --c-plan-flowerbed-edge: #e09abb;
+  --grid: rgba(233, 230, 224, 0.045);
+}

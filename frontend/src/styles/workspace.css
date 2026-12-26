@@ -1,0 +1,2123 @@
+/* --- рабочее пространство: план во весь экран под шапкой, панели у краёв --- */
+
+/* Рабочее место - весь экран без прокрутки. Шапка прибита сверху, под ней карта; сводка слева
+   и состав плана справа прилегают к краям экрана, полоса кнопок плавает над картой по центру
+   свободной области. */
+body.shell-map {
+  height: 100dvh;
+  overflow: hidden;
+}
+body.shell-map .footer {
+  display: none;
+}
+body.shell-map .topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+}
+
+.workspace {
+  position: fixed;
+  inset: var(--bar) 0 0 0;
+  background: var(--map-sheet);
+  overflow: hidden;
+  /* Ширины панелей для центровки полосы кнопок и окошек: свёрнутая панель отдаёт место. */
+  --side-l: var(--hud-left-w);
+  --side-r: var(--hud-right-w);
+}
+.workspace:has(> .hud-left.collapsed) {
+  --side-l: 0px;
+}
+.workspace:has(> .hud-right.collapsed),
+.workspace:not(:has(> .hud-right)) {
+  --side-r: 0px;
+}
+.workspace .canvas-holder {
+  position: absolute;
+  inset: 0;
+}
+#plan-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+  animation: fade var(--dur-4) var(--ease-out);
+}
+#plan-canvas.dragging {
+  cursor: grabbing;
+}
+#plan-canvas.editable {
+  cursor: crosshair;
+}
+/* Ждём клик с новым местом посадки: прицел поверх любого курсора, даже над другой посадкой. */
+#plan-canvas.placing,
+#plan-canvas.placing.dragging {
+  cursor: crosshair;
+}
+#plan-canvas:focus-visible {
+  outline: 2px solid var(--bone);
+  outline-offset: -4px;
+}
+
+/* Порядок слоёв: подложка загрузки (1) под панелями (2), полоса хода (3) поверх всего. */
+.hud {
+  position: absolute;
+  z-index: 2;
+  background: var(--panel);
+}
+
+/* Плавающее над картой - полоса кнопок, легенда, окошки: скругление и тень. */
+.hud-bottom,
+.hud-legend,
+.hud-progress,
+.hud.collapsed {
+  border-radius: var(--r-panel);
+  box-shadow:
+    var(--lift),
+    0 0 0 1px var(--hair);
+}
+
+/* Панели у краёв: во всю высоту под шапкой, отделены от карты тенью у кромки, без рамки. */
+.hud-left,
+.hud-right {
+  top: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.hud-left {
+  left: 0;
+  width: var(--hud-left-w);
+  box-shadow:
+    1px 0 0 var(--hair),
+    10px 0 30px -24px rgba(40, 32, 20, 0.5);
+  animation: slide-left var(--dur-3) var(--ease-out);
+}
+.hud-right {
+  right: 0;
+  width: var(--hud-right-w);
+  box-shadow:
+    -1px 0 0 var(--hair),
+    -10px 0 30px -24px rgba(40, 32, 20, 0.5);
+  animation: slide-right var(--dur-3) var(--ease-out);
+}
+@keyframes slide-left {
+  from {
+    transform: translateX(-24px);
+    opacity: 0;
+  }
+}
+@keyframes slide-right {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+
+/* Свернуть панель - значок в её верхнем углу. Свёрнутая панель - одна кнопка у края карты,
+   и вся ширина экрана уходит плану: на ленте улицы это решает, видно чертёж или нет. */
+.panel-toggle {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: var(--r-control);
+  color: var(--bone-3);
+  transition:
+    background-color var(--dur-1),
+    color var(--dur-1);
+}
+.panel-toggle:hover {
+  background: var(--panel-2);
+  color: var(--bone);
+}
+.chev {
+  width: 16px;
+  height: 16px;
+  transition: transform var(--dur-2) var(--ease-out);
+}
+.hud.collapsed .chev {
+  transform: rotate(180deg);
+}
+.hud.collapsed {
+  top: var(--inset);
+  bottom: auto;
+  width: 44px;
+  height: 44px;
+  min-height: 0;
+  animation: pop-in var(--dur-2) var(--ease-out);
+}
+.hud-left.collapsed {
+  left: var(--inset);
+}
+.hud-right.collapsed {
+  right: var(--inset);
+}
+/* Свёрнутые карточки 3D-вида прячут содержимое; панели плана - гасят и уводят за край. */
+.page-scene .hud.collapsed > :not(.panel-toggle) {
+  display: none;
+}
+.hud.collapsed .panel-toggle {
+  top: 6px;
+  right: 6px;
+}
+.hud-right .detail-heading:first-child,
+.hud-right .detail-empty {
+  padding-right: 38px;
+}
+
+/* Полоса кнопок карты: по центру свободной области между панелями. */
+.hud-bottom {
+  left: calc(var(--side-l) + (100% - var(--side-l) - var(--side-r)) / 2);
+  bottom: 16px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  max-width: calc(100% - var(--side-l) - var(--side-r) - 24px);
+  padding: 4px;
+  transition: left var(--dur-3) var(--ease-out);
+  animation: toolbar-in var(--dur-3) var(--ease-out) 80ms backwards;
+}
+@keyframes toolbar-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 12px);
+  }
+}
+.hud-bottom button,
+.hud-view button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 11px;
+  background: transparent;
+  color: var(--bone-2);
+  border: 0;
+  border-radius: var(--r-control);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-1),
+    color var(--dur-1),
+    transform var(--dur-2) var(--ease-spring);
+}
+.hud-bottom button:hover,
+.hud-view button:hover {
+  color: var(--bone);
+  background: var(--panel-2);
+}
+.hud-bottom button:active,
+.hud-view button:active {
+  transform: scale(0.94);
+  transition-duration: 60ms;
+}
+.hud-bottom button[aria-pressed='true'] {
+  color: var(--bone);
+  background: var(--panel-3);
+}
+.hud-bottom .hud-icon {
+  width: 36px;
+  padding: 0;
+}
+.hud-zoom {
+  display: inline-flex;
+  align-items: center;
+}
+/* Вид карты - в верхнем левом углу свободной области: две пары плашек поверх плана. */
+.hud-view {
+  top: var(--inset);
+  left: calc(var(--side-l) + var(--inset));
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: none;
+  animation: rise var(--dur-3) var(--ease-out) 120ms backwards;
+}
+/* Свёрнутая левая панель - кнопка в том же углу: переключатели встают правее неё. */
+.workspace:has(> .hud-left.collapsed) .hud-view {
+  left: calc(var(--inset) * 2 + 44px);
+}
+.hud-view button .icon {
+  color: var(--bone-3);
+  transition: color var(--dur-1);
+}
+.hud-view button[aria-pressed='true'] .icon,
+.hud-view button:hover .icon {
+  color: var(--bone);
+}
+.hud-view .hud-pair {
+  margin: 0;
+  padding: 3px;
+  background: var(--panel);
+  border-radius: calc(var(--r-control) + 3px);
+  box-shadow:
+    var(--lift),
+    0 0 0 1px var(--hair);
+}
+.hud-view .hud-pair button[aria-pressed='true'] {
+  background: var(--panel-3);
+  box-shadow: none;
+  color: var(--bone);
+}
+/* Пара вариантов: оба названы, выбранный - светлой плашкой на тоне, как вкладки шапки. */
+.hud-pair {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  margin: 0 2px;
+  border-radius: calc(var(--r-control) + 2px);
+  background: var(--panel-2);
+}
+.hud-pair button {
+  height: 32px;
+}
+.hud-pair button[aria-pressed='true'] {
+  background: var(--panel);
+  box-shadow: 0 1px 2px rgba(40, 32, 20, 0.12);
+}
+.hud-sep {
+  align-self: stretch;
+  width: 1px;
+  margin: 8px 4px;
+  background: var(--hair);
+}
+/* Правка меняет план: нажатая - чернилами, как главная кнопка. */
+.hud-bottom .hud-edit {
+  color: var(--bone);
+  font-weight: 600;
+}
+.hud-bottom .hud-edit[aria-pressed='true'] {
+  color: var(--inverse);
+  background: var(--bone);
+}
+/* Строка правки пустая - её нет, панель не держит пустую полосу под сводкой. */
+#edit-bar[data-empty='1'] {
+  display: none;
+}
+
+/* Ползунок масштаба рядом с «+» и «−»: колесо есть не у всякой мыши, а на тачпаде масштаб
+   ловится плохо. Дорожка и бегунок рисуются вручную - у браузеров они разные. */
+#zoom-range {
+  width: 84px;
+  height: 32px;
+  min-height: 0;
+  margin: 0 2px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+#zoom-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--panel-3);
+}
+#zoom-range::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--panel-3);
+}
+#zoom-range::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border: 2px solid var(--panel);
+  border-radius: 50%;
+  background: var(--bone);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform var(--dur-2) var(--ease-spring);
+}
+#zoom-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--panel);
+  border-radius: 50%;
+  background: var(--bone);
+}
+#zoom-range:hover::-webkit-slider-thumb,
+#zoom-range:active::-webkit-slider-thumb {
+  transform: scale(1.2);
+}
+#zoom-range:focus {
+  box-shadow: none;
+}
+#zoom-range:focus-visible {
+  outline: 2px solid var(--bone);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* min-height: 0 обязателен: без него элемент с прокруткой внутри колоночного flex
+   растягивает панель вместо того, чтобы прокручиваться. */
+.hud-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 24px 22px 20px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--hair-2) transparent;
+}
+/* Молчаливое переполнение хуже обрезанного текста: растушёвка снизу ставится, только когда
+   прокрутка действительно есть - её включает хук useOverflowMark. */
+.hud-scroll[data-overflow='1'],
+.detail-scroll[data-overflow='1'] {
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent 100%);
+}
+.hud-scroll[data-scrolled='1'],
+.detail-scroll[data-scrolled='1'] {
+  mask-image: linear-gradient(to bottom, transparent 0, #000 40px);
+}
+.hud-scroll[data-scrolled='1'][data-overflow='1'],
+.detail-scroll[data-scrolled='1'][data-overflow='1'] {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 40px,
+    #000 calc(100% - 22px),
+    transparent 100%
+  );
+}
+
+/* Низ панели: действие прибито и в прокрутку не попадает. */
+.hud-foot {
+  flex-shrink: 0;
+  padding: 14px 22px 18px;
+  background: var(--panel);
+  box-shadow: 0 -1px 0 var(--hair);
+  /* Раскрытые «Отчёты» и «Чтение чертежа» не выдавливают сводку: подвал не выше 45% окна. */
+  max-height: 45vh;
+  overflow-y: auto;
+}
+#edit-bar[data-empty='0'] + .hud-foot {
+  box-shadow: none;
+  padding-top: 0;
+}
+
+/* Сводка: одно число крупно, состав строкой под ним. Число появляется снизу вверх - первое,
+   что видит человек, открывший прогон. */
+.metric {
+  margin: 0;
+}
+.metric b {
+  display: block;
+  font-size: var(--fs-metric);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+  animation: rise var(--dur-4) var(--ease-out) 120ms backwards;
+}
+.metric span {
+  display: block;
+  margin-top: 8px;
+  font-size: var(--fs-body);
+  color: var(--bone-2);
+}
+.metric-sub {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--bone-3);
+}
+.metric-sub b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--bone-2);
+}
+.metric-bad {
+  font-weight: 600;
+  color: var(--bad);
+}
+
+/* Проверки результата: галочка и слово. */
+.run-checks {
+  display: grid;
+  gap: 2px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.run-check {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 0;
+  font-size: var(--fs-small);
+  font-weight: 400;
+  color: var(--bone);
+  animation: rise var(--dur-3) var(--ease-out) backwards;
+}
+.run-check:nth-child(1) {
+  animation-delay: 220ms;
+}
+.run-check:nth-child(2) {
+  animation-delay: 280ms;
+}
+.run-check:nth-child(3) {
+  animation-delay: 340ms;
+}
+.run-check .icon {
+  color: var(--ok);
+}
+.run-check[data-ok='0'],
+.run-check[data-ok='0'] .icon {
+  color: var(--bad);
+}
+
+/* Предупреждение, меняющее смысл плана: блок тоном поверхности, а не заливкой цвета вердикта
+   «на согласование» - тот же жёлтый на карте значит класс посадок. */
+.notice {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border-radius: var(--r-control);
+  background: var(--panel-2);
+}
+.notice p {
+  margin: 0;
+  font-size: var(--fs-small);
+  line-height: 1.45;
+  color: var(--bone-2);
+}
+.notice p + p {
+  margin-top: 6px;
+}
+
+/* Индекс качества: число крупно, слагаемые строкой «название - оценка - полоска». Полоска
+   без цвета вердикта: зелёный и жёлтый на карте означают «допускается» и «на согласование»,
+   и та же краска здесь читалась бы как ещё один вердикт. */
+.quality {
+  margin-bottom: 18px;
+}
+
+/* Было - стало: строка «показатель - значение», значение моноширинным справа. */
+.effect {
+  margin-bottom: 18px;
+}
+.effect-rows {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+}
+.effect-rows li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  padding: 5px 0;
+  font-size: var(--fs-small);
+  line-height: 1.3;
+}
+.effect-rows li + li {
+  border-top: 1px solid var(--hair);
+}
+.effect-name {
+  color: var(--bone-2);
+}
+.effect-note {
+  grid-column: 1 / -1;
+  font-size: var(--fs-micro);
+  line-height: 1.4;
+  color: var(--bone-3);
+}
+.effect-value {
+  font-variant-numeric: tabular-nums;
+  color: var(--bone);
+  text-align: right;
+}
+.quality-index {
+  margin: 0 0 4px;
+  font-size: var(--fs-small);
+  color: var(--bone-3);
+}
+.quality-index b {
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-strong);
+  font-weight: 600;
+  color: var(--bone);
+}
+.quality-gate {
+  margin: 0 0 6px;
+  font-size: var(--fs-micro);
+  line-height: 1.4;
+  color: var(--bone-2);
+}
+.quality-line {
+  margin-top: 4px;
+}
+.quality-line b {
+  color: var(--bone);
+}
+.quality-line em {
+  font-style: normal;
+}
+.quality-line em.bad {
+  color: var(--bad);
+}
+.quality-terms {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+.quality-terms li + li {
+  border-top: 1px solid var(--hair);
+}
+.term > summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 48px;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 0;
+  cursor: pointer;
+  list-style: none;
+  font-size: var(--fs-small);
+  line-height: 1.3;
+}
+.term > summary::-webkit-details-marker {
+  display: none;
+}
+.term > summary:hover .term-name {
+  color: var(--bone);
+}
+.term-name {
+  color: var(--bone-2);
+}
+.term-score {
+  font-variant-numeric: tabular-nums;
+  color: var(--bone);
+}
+.term-bar {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--hair);
+  overflow: hidden;
+}
+.term-bar i {
+  display: block;
+  height: 100%;
+  background: var(--bone-2);
+}
+.term-none .term-score,
+.term-none .term-name {
+  color: var(--bone-3);
+}
+.term-note,
+.term-basis {
+  margin: 0 0 6px;
+  font-size: var(--fs-micro);
+  line-height: 1.4;
+}
+.term-note {
+  color: var(--bone-2);
+}
+.term-basis {
+  color: var(--bone-3);
+}
+.quality-fold {
+  margin-top: 6px;
+}
+.quality-summary {
+  margin-top: 8px;
+}
+.quality-summary p {
+  margin: 6px 0 0;
+  font-size: var(--fs-micro);
+  line-height: 1.45;
+  color: var(--bone-2);
+}
+
+/* Ценность посадки в карточке справа. */
+.value-delta {
+  margin: 0 0 8px;
+  font-size: var(--fs-small);
+  color: var(--bone-2);
+  line-height: 1.45;
+}
+.value-delta b {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--bone);
+}
+.value-delta.bad b {
+  color: var(--bad);
+}
+.value-reasons {
+  margin: 0 0 4px;
+  padding-left: 16px;
+  font-size: var(--fs-small);
+  line-height: 1.45;
+}
+.value-reasons li + li {
+  margin-top: 4px;
+}
+.metric em {
+  font-style: normal;
+  color: var(--ok);
+}
+.metric em.bad {
+  color: var(--bad);
+}
+
+.hud-label {
+  margin: 0 0 9px;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--bone-2);
+}
+/* Сводка идёт первой и отбивки не требует; всё, что после неё, отделяется линией.
+   Отбивки сжаты так, чтобы панель целиком помещалась на 1366 x 768 - это высота, на
+   которой идёт защита с проектора, и условные обозначения там нужны целиком. */
+.hud-scroll > .hud-block:not(:first-child) {
+  margin-top: 14px;
+  padding-top: 13px;
+  border-top: 1px solid var(--hair);
+}
+.layer-toggles {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.layer-toggles .check {
+  margin: 0;
+  font-size: var(--fs-small);
+  line-height: 1.35;
+}
+
+.edit-message {
+  margin: 8px 0 10px;
+  font-size: var(--fs-micro);
+  color: var(--bone-3);
+  line-height: 1.4;
+}
+.edit-message:empty {
+  margin: 0;
+}
+.edit-message[data-kind='error'] {
+  color: var(--bad);
+}
+#rebuild {
+  width: 100%;
+}
+/* «План изменён» говорится словом, а не цветом: --warn - это вердикт «на согласование»
+   у посадок на карте, и той же краской покрашенная кнопка читается как ещё один класс. */
+.hud-foot[data-stale='1'] #rebuild::after {
+  content: ' · план изменён';
+  font-weight: 400;
+  opacity: 0.7;
+}
+
+/* Условные обозначения - своя панель у нижней кромки, над полосой кнопок. В пульте они
+   уезжали в прокрутку вместе со слоями и предупреждениями, а читают их, глядя на карту.
+   Убираются кнопкой «обозначения» и крестиком: панель не должна мешать, когда не нужна. */
+.hud-legend {
+  left: calc(var(--side-l) + 16px);
+  bottom: 72px;
+  width: 300px;
+  max-height: min(480px, calc(100% - 100px));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform-origin: bottom left;
+  animation: legend-in var(--dur-2) var(--ease-out);
+}
+@keyframes legend-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+}
+/* Легенда вкладкой правой панели: без шапки окошка, заголовок группы - первая строка. */
+.legend-docked .legend-head {
+  display: none;
+}
+.legend-docked .legend-scroll {
+  padding: 0;
+  animation: unfold var(--dur-2) var(--ease-out);
+}
+.legend-docked[hidden],
+.hud-legend[hidden] {
+  display: none;
+}
+.legend-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 14px 12px 0 18px;
+}
+.legend-head .hud-label {
+  margin: 0;
+}
+.legend-hide {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--bone-3);
+}
+.legend-hide:hover {
+  color: var(--bone);
+  background: var(--panel-2);
+}
+.legend-hide .icon {
+  width: 14px;
+  height: 14px;
+}
+.legend-scroll {
+  padding: 12px 18px 16px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--hair-2) transparent;
+}
+/* Заголовок группы - он же её выключатель. Кегль на ступень выше подписей внутри:
+   иначе строка «Подземные сети» теряется среди восьми строк с цветами. */
+/* Между группами пауза заметно больше, чем между строками внутри: иначе шестнадцать
+   подписей читаются одной простынёй (жюри, итерация 3, правка 5). */
+.legend-group {
+  margin: 0 0 7px;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--bone);
+}
+.legend-group:not(:first-child) {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--hair);
+}
+/* Знак прямо в строке группы: линия, кружок или крестик перед её названием. */
+.legend-group {
+  align-items: center;
+}
+.legend-group .key {
+  margin: 0 2px 0 0;
+  flex-shrink: 0;
+}
+.legend-group .key:not(.dot):not(.cross):not(.tri):not(.barrier) {
+  width: 14px;
+  border-top: 2px solid;
+}
+.legend-group .key.dot {
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid;
+  border-radius: 50%;
+}
+.legend-group .key.cross {
+  width: 10px;
+  height: 10px;
+  color: var(--bad);
+  background:
+    linear-gradient(
+      to bottom right,
+      transparent 44%,
+      currentColor 44%,
+      currentColor 56%,
+      transparent 56%
+    ),
+    linear-gradient(
+      to bottom left,
+      transparent 44%,
+      currentColor 44%,
+      currentColor 56%,
+      transparent 56%
+    );
+}
+.legend-group .key.tri {
+  width: 10px;
+  height: 9px;
+  border: 0;
+  background: var(--bone);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+/* Место с прикорневым барьером - двойное сплошное кольцо, как на карте (render.ts,
+   drawBarrierPlaces): пунктирное кольцо - это посадка на согласовании. */
+.legend-group .key.barrier {
+  width: 11px;
+  height: 11px;
+  border: 1.5px solid var(--warn);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle closest-side,
+    transparent 44%,
+    var(--warn) 46% 64%,
+    transparent 66%
+  );
+}
+
+/* Обозначения внутри группы отступают от её галочки, чтобы читались как её содержимое. */
+.legend-scroll .legend {
+  margin-left: 22px;
+  gap: 2px 12px;
+}
+.legend-plan i.dot {
+  height: 11px;
+  width: 11px;
+}
+.legend i.cross {
+  width: 11px;
+  height: 11px;
+  border: 0;
+  background:
+    linear-gradient(
+      to bottom right,
+      transparent 44%,
+      currentColor 44%,
+      currentColor 56%,
+      transparent 56%
+    ),
+    linear-gradient(
+      to bottom left,
+      transparent 44%,
+      currentColor 44%,
+      currentColor 56%,
+      transparent 56%
+    );
+}
+.legend i.cross {
+  color: var(--bad);
+}
+
+/* В узкой панели подписи переносятся, а не обрезаются многоточием: «силовой кабель» и
+   «требует согласования» в одну строку не помещаются, а обрезанные они бесполезны. */
+:is(.hud-legend, .legend-docked) .legend span {
+  align-items: flex-start;
+}
+:is(.hud-legend, .legend-docked) .legend i {
+  margin-top: 6px;
+}
+:is(.hud-legend, .legend-docked) .legend i.dot,
+:is(.hud-legend, .legend-docked) .legend i.cross {
+  margin-top: 2px;
+}
+:is(.hud-legend, .legend-docked) .legend b {
+  overflow: visible;
+  white-space: normal;
+  text-overflow: clip;
+}
+/* Названия вердиктов длинные, в две колонки они не читаются. */
+.legend-plan {
+  grid-template-columns: 1fr;
+  gap: 5px;
+}
+
+.legend {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px 12px;
+  font-size: var(--fs-micro);
+  line-height: 1.35;
+  color: var(--bone-2);
+}
+.legend span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.legend b {
+  font-weight: 400;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.legend i {
+  width: 14px;
+  height: 0;
+  border-top-width: 2px;
+  border-top-style: solid;
+  flex-shrink: 0;
+}
+.legend i.dash {
+  border-top-style: dashed;
+}
+.legend i.dot {
+  height: 9px;
+  width: 9px;
+  border: 1.5px solid;
+  border-radius: 50%;
+}
+.legend i.swatch {
+  height: 10px;
+  width: 14px;
+  border: 0;
+  border-radius: 2px;
+}
+
+.map-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--bone-3);
+  font-size: var(--fs-small);
+  background: var(--ground);
+  z-index: 1;
+}
+.map-loading[hidden] {
+  display: none;
+}
+/* Пока чертёж читается, подложка прозрачна: под ней сетка листа, на котором он появится. */
+.page-run[data-state='queued'] .map-loading,
+.page-run[data-state='running'] .map-loading {
+  background: transparent;
+}
+
+/* --- ход расчёта --- */
+
+.hud-progress {
+  left: 50%;
+  bottom: var(--inset);
+  z-index: 3;
+  transform: translateX(-50%);
+  width: min(520px, calc(100% - var(--inset) * 2));
+  padding: 12px 16px 13px;
+}
+.progress-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0 0 9px;
+}
+.progress-title {
+  margin: 0;
+  font-weight: 600;
+  font-size: var(--fs-body);
+}
+.progress-pct {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-small);
+  color: var(--bone-2);
+  white-space: nowrap;
+}
+.progress-bar {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--hair-2);
+  overflow: hidden;
+}
+.progress-bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 2px;
+  background: var(--bone);
+  transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.progress-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+  margin: 8px 0 0;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-micro);
+  color: var(--bone-3);
+}
+.progress-meta span {
+  white-space: nowrap;
+}
+.progress-meta span:last-child {
+  margin-left: auto;
+  text-align: right;
+}
+
+.spinner {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  border: 1.5px solid var(--hair-2);
+  border-top-color: var(--bone);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* --- выгрузка и складки внутри панелей --- */
+
+/* Выгрузка - конец работы, и она прибита к низу панели результата. Раньше файлы лежали
+   отдельной секцией под планом: на неё приходилось догадаться прокрутить страницу. */
+.downloads {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+/* Две главные кнопки в одну строку, размер под названием: так выгрузка занимает одну
+   строку панели, а не три, и список видов остаётся на экране. */
+.dl-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.dl.wide {
+  grid-column: 1 / -1;
+}
+/* Главная выгрузка - строка во всю ширину панели: значок, что скачивается, размер справа. */
+.dl {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0 16px;
+  border-radius: var(--r-control);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color var(--dur-1),
+    transform var(--dur-2) var(--ease-spring);
+}
+.dl:hover {
+  text-decoration: none;
+}
+.dl:active {
+  transform: scale(0.98);
+  transition-duration: 60ms;
+}
+.dl.primary {
+  background: var(--bone);
+  color: var(--inverse);
+}
+.dl.primary:hover {
+  background: var(--bone-hover);
+}
+.dl .icon {
+  transition: transform var(--dur-2) var(--ease-spring);
+}
+.dl:hover .icon {
+  transform: translateY(2px);
+}
+.dl-label {
+  flex: 1;
+  min-width: 0;
+}
+.dl.ghost {
+  background: var(--panel-2);
+  color: var(--bone);
+}
+.dl.ghost:hover {
+  background: var(--panel-3);
+}
+.dl .size {
+  font-size: var(--fs-small);
+  font-weight: 400;
+  opacity: 0.7;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Складки в панели: служебные файлы и предупреждения открываются по требованию (шеврон и
+   движение раскрытия - base.css). */
+.fold + .fold {
+  margin-top: 12px;
+}
+
+.warn-list {
+  margin: 9px 0 0;
+  padding-left: 16px;
+  color: var(--bone-2);
+  font-size: var(--fs-small);
+  line-height: 1.45;
+  /* Имена слоёв и файлов без пробелов длиннее панели: переносятся где угодно, а не лезут за
+     её край (путь внешней ссылки в «Чтении чертежа», жюри, итерация 7). */
+  overflow-wrap: anywhere;
+}
+.warn-list li + li {
+  margin-top: 5px;
+}
+
+/* Раскрытый список служебных файлов живёт в подвале панели и не имеет права выдавить
+   оттуда состав плана: одиннадцать строк получают свою прокрутку. */
+.hud-foot .artifact-list {
+  max-height: 168px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--hair-2) transparent;
+}
+.artifact-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+.artifact-list a {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 8px;
+  border-radius: var(--r-control);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-micro);
+  text-decoration: none;
+  transition: background-color var(--dur-1);
+}
+.artifact-list a:hover {
+  background: var(--panel-2);
+}
+.artifact-list .size {
+  color: var(--bone-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- состояние прогона в шапке рабочего места --- */
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.status-title {
+  margin: 0;
+  font-weight: 600;
+  font-size: var(--fs-body);
+}
+/* Ожидание чтения чертежа: змейка над строкой этапа, по центру карты. */
+.status-wait {
+  flex-direction: column;
+  gap: 18px;
+  text-align: center;
+  animation: fade var(--dur-3) var(--ease-out);
+}
+.status .hint {
+  margin-top: 2px;
+  max-width: none;
+}
+
+/* Неудавшийся прогон - карточка того же материала, что панели поверх плана: заголовок,
+   причина одной строкой, что делать, дорога к консоли; текст исключения - под раскрытием.
+   Без карточки текст ошибки шёл от края экрана по двести знаков в строке (жюри, итерация 7). */
+.map-loading[data-state='failed'] {
+  align-items: flex-start;
+  overflow-y: auto;
+  padding: 24px 0;
+}
+.status[data-state='failed'] {
+  display: block;
+  width: 100%;
+  max-width: min(60ch, calc(100% - 48px));
+  /* Карточка выше колодца карты (раскрыты подробности) прокручивается вместе с ним, а не
+     теряет верх: автоматические поля центрируют, пока место есть. */
+  margin: auto;
+  padding: 22px 24px;
+  background: var(--glass);
+  border: 0;
+  border-radius: var(--r-panel);
+  box-shadow: var(--lift);
+  color: var(--bone);
+  font-size: var(--fs-body);
+  line-height: 1.45;
+}
+/* У неудачного прогона сводки нет: пустая панель слева только отнимала бы место у причины. */
+.page-run[data-state='failed'] > .hud-left {
+  display: none;
+}
+.status[data-state='failed'] {
+  animation: rise var(--dur-3) var(--ease-out);
+}
+.status[data-state='failed'] .status-title {
+  font-size: var(--fs-strong);
+}
+.status-reason {
+  margin: 8px 0 0;
+}
+.status-action {
+  margin: 6px 0 0;
+  color: var(--bone-2);
+}
+.status[data-state='failed'] .hint {
+  margin-top: 12px;
+}
+.status-details {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--hair);
+}
+.status-raw {
+  max-height: 40vh;
+  margin: 8px 0 0;
+  overflow-y: auto;
+  color: var(--bone-2);
+  font-size: var(--fs-small);
+  overflow-wrap: anywhere;
+}
+
+.skeleton {
+  display: inline-block;
+  width: 2.5ch;
+  height: 0.8em;
+  background: linear-gradient(90deg, var(--panel-2), var(--hair), var(--panel-2));
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* Образцы моделей растений: тот же спрайт, что на карте (ModelSwatch.tsx). */
+.model-swatch {
+  flex-shrink: 0;
+  display: block;
+}
+.legend-models {
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 10px;
+}
+:is(.hud-legend, .legend-docked) .legend-models span {
+  align-items: center;
+}
+/* Знаки чертежа подписаны формулировками легенд проектировщиков: длинно, поэтому в одну
+   колонку. */
+.legend.legend-signs {
+  grid-template-columns: 1fr;
+  gap: 2px;
+}
+:is(.hud-legend, .legend-docked) .legend-models i {
+  margin-top: 0;
+}
+/* Кольцо вердикта «требует согласования» - как на карте: пунктир вокруг кроны. */
+.legend i.approval {
+  width: 18px;
+  height: 18px;
+  margin: 3px;
+  flex-shrink: 0;
+  border: 1.8px dashed var(--warn);
+  border-radius: 50%;
+}
+.legend i.swatch-lawn {
+  background:
+    repeating-linear-gradient(
+      100deg,
+      transparent 0 3px,
+      var(--c-lawn-blade) 3px 4px,
+      transparent 4px 7px
+    ),
+    var(--c-lawn-fill);
+}
+.legend i.swatch-asphalt {
+  background:
+    radial-gradient(var(--c-asphalt-speck) 0.7px, transparent 0.9px) 0 0 / 4px 4px,
+    var(--c-asphalt);
+}
+/* Газоны плана - как на карте (palette.ts): тон и контур, устраиваемый - пунктиром. */
+.legend i.swatch-plan-lawn,
+.legend i.swatch-plan-lawn-new {
+  background: var(--c-plan-lawn);
+  border: 1.2px solid var(--c-plan-lawn-edge);
+}
+.legend i.swatch-plan-lawn-new {
+  background: var(--c-plan-lawn-new);
+  border-style: dashed;
+}
+.legend i.swatch-plan-flowerbed {
+  background: var(--c-plan-flowerbed);
+  border: 1.4px solid var(--c-plan-flowerbed-edge);
+}
+.legend i.swatch-zone {
+  background: var(--c-zone);
+  border: 1.2px solid var(--c-zone-edge);
+}
+.legend i.swatch-zone-approval {
+  background: var(--c-zone-approval);
+  border: 1.2px solid var(--c-zone-approval-edge);
+}
+.legend-group .key.swatch-building {
+  width: 16px;
+  height: 12px;
+  border: 1.2px solid var(--c-building);
+  border-top-width: 1.2px;
+  background:
+    repeating-linear-gradient(135deg, var(--c-building-hatch) 0 1px, transparent 1px 4px),
+    var(--c-building-fill);
+  box-shadow: 2px 2px 0 var(--c-shadow);
+}
+
+/* Слои результата в DXF - тёмные плашки, как на слайде «Выход». */
+.legend-dxf {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--hair);
+  font-size: var(--fs-micro);
+  color: var(--bone-2);
+}
+.legend-dxf summary {
+  cursor: pointer;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--bone);
+}
+.legend-dxf .dxf-chips {
+  margin-top: 8px;
+}
+.dxf-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dxf-chips li {
+  padding: 3px 7px;
+  border-radius: 3px;
+  background: #2b211c;
+  color: #f3ead8;
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+}
+
+/* Список посадок под спорным щелчком: стволы рядом, кроны друг на друге (PickChooser.tsx).
+   Карточка того же материала, что панели поверх плана; стоит у точки щелчка. */
+.pick-chooser {
+  position: absolute;
+  z-index: 4;
+  /* Не выше самой карты: на телефоне карта ниже списка из восьми строк, и он уходил бы на
+     панели под картой. Строки прокручиваются внутри. */
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100% - 16px);
+  min-width: 230px;
+  max-width: min(320px, calc(100% - 16px));
+  padding: 6px;
+  background: var(--panel);
+  border: 0;
+  animation: pop-in var(--dur-2) var(--ease-out);
+  border-radius: var(--r-panel);
+  box-shadow: var(--lift);
+}
+.pick-chooser-title {
+  margin: 2px 6px 6px;
+  font-size: var(--fs-micro);
+  color: var(--bone-3);
+}
+.pick-chooser ul {
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  scrollbar-width: thin;
+}
+.pick-chooser li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 4px 6px;
+  border-radius: var(--r-control);
+  font-size: var(--fs-small);
+  color: var(--bone);
+  cursor: pointer;
+}
+.pick-chooser li[aria-selected='true'] {
+  background: var(--panel-2);
+}
+.pick-chooser li:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+/* Название и вердикт - двумя строками: так список узкий и не закрывает группу, которую
+   человек разбирает. */
+.pick-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.3;
+}
+.pick-verdict {
+  font-size: var(--fs-micro);
+  color: var(--bone-3);
+}
+.pick-chooser-hint {
+  margin: 6px 6px 2px;
+  font-size: var(--fs-micro);
+  line-height: 1.35;
+  color: var(--bone-3);
+}
+.pick-cross {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  color: var(--bad);
+  background:
+    linear-gradient(
+        to bottom right,
+        transparent 44%,
+        currentColor 44%,
+        currentColor 56%,
+        transparent 56%
+      )
+      center / 12px 12px no-repeat,
+    linear-gradient(
+        to bottom left,
+        transparent 44%,
+        currentColor 44%,
+        currentColor 56%,
+        transparent 56%
+      )
+      center / 12px 12px no-repeat;
+}
+
+/* Вход в 3D-вид из шапки прогона: ссылка, а не кнопка, - это переход на другую страницу. */
+.hud-head .scene-link {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--bone);
+}
+.hud-head .scene-link:hover {
+  color: var(--bone-2);
+}
+.hud-head .scene-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0;
+}
+/* Кадры посадки в 3D - вторая кнопка карточки: заливка тоном, значок нового окна в тексте. */
+.detail-3d {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  margin: 2px 0 12px;
+  padding: 0 14px;
+  border-radius: var(--r-control);
+  background: var(--panel-2);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--bone);
+  text-decoration: none;
+  transition: background-color var(--dur-1);
+}
+.detail-3d:hover {
+  background: var(--panel-3);
+}
+/* «← К плану» - первая строка карточки посадки: тихая кнопка, а не подчёркнутая ссылка. */
+.detail-scroll > .detail-note:first-child {
+  margin: -4px 0 12px -8px;
+}
+.detail-scroll > .detail-note:first-child .linkish {
+  padding: 5px 8px;
+  border-radius: var(--r-control);
+  color: var(--bone-2);
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color var(--dur-1),
+    color var(--dur-1);
+}
+.detail-scroll > .detail-note:first-child .linkish:hover {
+  background: var(--panel-2);
+  color: var(--bone);
+}
+
+/* Сводка результата: число, состав и решение читаются отдельными строками. */
+.run-breakdown {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 20px 0 0;
+  gap: 8px;
+}
+.run-breakdown > div {
+  padding: 12px 14px;
+  border-radius: var(--r-control);
+  background: var(--panel-2);
+  animation: rise var(--dur-3) var(--ease-out) 180ms backwards;
+}
+.run-breakdown dt {
+  color: var(--bone-3);
+  font-size: var(--fs-small);
+}
+.run-breakdown dd {
+  margin: 2px 0 0;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+/* Блок «Проверить»: строки - то, что человек идёт смотреть на карте. Согласование - первое
+   и заметнее остальных; число не переносится («750 из 1205» одной строкой). */
+.check-block .run-facts {
+  margin: 8px 0 4px;
+}
+.check-block .run-facts dd {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.check-block .run-approval dt,
+.check-block .run-approval dd {
+  color: var(--bone);
+  font-weight: 600;
+}
+.notice .notice-title {
+  color: var(--bone);
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.notice-details {
+  margin-top: 10px;
+}
+.notice-details[open] > summary {
+  margin-bottom: 8px;
+}
+.run-facts {
+  margin: 12px 0;
+  font-size: var(--fs-micro);
+}
+.run-facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 0;
+}
+.run-facts dt {
+  color: var(--bone-3);
+}
+.run-facts dd {
+  margin: 0;
+  text-align: right;
+}
+.run-details > .fold {
+  margin-top: 12px;
+}
+.quality {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 8px 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--hair);
+}
+.quality > .detail-heading {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.quality > .quality-index {
+  margin: 0;
+}
+.quality > .quality-fold,
+.quality > .quality-gate {
+  grid-column: 1 / -1;
+}
+.effect-rows li {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.effect-method {
+  margin-top: 10px;
+}
+.effect-method dl {
+  margin: 12px 0;
+  font-size: var(--fs-micro);
+  line-height: 1.5;
+}
+.effect-method dl > div + div {
+  margin-top: 12px;
+}
+.effect-method dt {
+  color: var(--bone-2);
+  font-weight: 600;
+}
+.effect-method dd {
+  margin: 3px 0 0;
+  color: var(--bone-3);
+}
+
+/* Input overlaps are advisory and remain separate from editable planting verdicts. */
+.source-conflicts {
+  margin: 12px 0;
+}
+.source-conflicts .notice-title {
+  font-size: 1rem;
+}
+.source-conflicts-toggle {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 12px 0;
+}
+.source-conflict-list {
+  padding-left: 22px;
+}
+.source-conflict-list > li {
+  margin: 12px 0;
+}
+.source-conflict-list details {
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+.source-conflict-focus {
+  text-align: left;
+  white-space: normal;
+}
+.source-conflict-focus[aria-pressed='true'] {
+  outline: 2px solid #ac3e08;
+  outline-offset: 2px;
+}
+.source-conflicts-clear {
+  margin: 12px 0;
+}
+
+.source-conflicts-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin: 8px 0 12px;
+  padding: 8px 10px;
+  border: 1px solid #ac3e0866;
+  border-radius: 6px;
+  background: #ac3e0810;
+  color: inherit;
+  font: inherit;
+  font-size: 0.85rem;
+  text-align: left;
+  cursor: pointer;
+}
+.source-conflicts-close {
+  display: flex;
+  justify-content: flex-end;
+}
+.source-conflicts-dialog .source-conflicts {
+  margin-bottom: 0;
+}
+
+/* Уточнение типов на основной подоснове: панель и отметки вместо второго чертежа. */
+.semantic-review-trigger {
+  position: absolute;
+  z-index: 4;
+  top: var(--inset);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 16px;
+  border: 1px solid var(--edge);
+  border-radius: var(--r-control);
+  background: var(--panel);
+  color: var(--bone);
+  cursor: pointer;
+  font: inherit;
+}
+.semantic-review-trigger[aria-expanded='true'] {
+  background: var(--bone);
+  color: var(--panel);
+}
+.workspace.semantic-review-on > .hud-left,
+.workspace.semantic-review-on > .hud-right,
+.workspace.semantic-review-on .legend {
+  visibility: hidden;
+  pointer-events: none;
+}
+.semantic-review-panel {
+  position: absolute;
+  top: 64px;
+  right: var(--inset);
+  bottom: calc(var(--tools) + var(--inset) * 2);
+  width: min(640px, 52vw);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--panel);
+}
+.semantic-review-panel[hidden] {
+  display: none;
+}
+.semantic-review-panel header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.semantic-review-panel h2 {
+  margin: 0;
+  font-size: var(--fs-title);
+}
+.semantic-review-panel > p {
+  margin: 0;
+}
+.semantic-review-panel .review-filters {
+  gap: 6px 12px;
+}
+.semantic-review-panel .review-filters .field,
+.semantic-review-panel .review-filters .check {
+  margin-bottom: 0;
+}
+.semantic-review-panel .review-table-scroll {
+  flex: 1;
+  min-height: 60px;
+  max-height: none;
+}
+.semantic-review-panel .review-table select {
+  min-width: 150px;
+}
+.semantic-review-panel footer {
+  border-top: 1px solid var(--hair-2);
+  padding-top: 10px;
+}
+.semantic-review-panel footer > p {
+  margin: 0 0 8px;
+}
+.semantic-review-panel footer .hint {
+  margin: 8px 0 0;
+}
+.semantic-review-panel footer .primary {
+  margin: 0 12px 8px 0;
+}
+.semantic-selection {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--fs-small);
+}
+.semantic-map-key {
+  position: absolute;
+  z-index: 3;
+  left: var(--inset);
+  top: 64px;
+  max-width: min(340px, 40vw);
+  padding: 12px;
+  background: var(--panel);
+  border: 1px solid var(--hair-2);
+  border-radius: var(--r-control);
+  overflow-wrap: anywhere;
+}
+.semantic-map-key > span {
+  display: block;
+  margin-top: 6px;
+  font-size: var(--fs-small);
+}
+.semantic-map-key i {
+  display: inline-block;
+  width: 18px;
+  height: 3px;
+  margin: 0 5px 3px 10px;
+}
+.semantic-key-selected {
+  background: var(--review-group);
+}
+.semantic-map-key .semantic-key-changed {
+  border-top: 3px dashed var(--review-label-active);
+}
+@media (max-width: 760px) {
+  .semantic-review-trigger {
+    left: var(--inset);
+    transform: none;
+    max-width: 50vw;
+  }
+  .semantic-review-panel {
+    top: 44%;
+    left: var(--inset);
+    right: var(--inset);
+    width: auto;
+    bottom: calc(var(--tools) + 12px);
+    padding: 10px;
+    overflow: auto;
+  }
+  .semantic-review-panel .review-table-scroll {
+    flex: none;
+    max-height: 35vh;
+  }
+  .semantic-review-panel > .hint {
+    display: none;
+  }
+  .semantic-map-key {
+    top: 64px;
+    max-width: 70vw;
+    padding: 8px;
+  }
+}
+.semantic-review-panel > .hint {
+  font-size: var(--fs-micro);
+}
+.semantic-review-panel footer > .hint {
+  font-size: var(--fs-micro);
+}
+.semantic-review-panel footer > a {
+  font-size: var(--fs-small);
+}
+.semantic-summary {
+  font-size: var(--fs-small);
+}
+.review-download-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  text-align: left;
+}
+body.semantic-review-mode {
+  height: 100dvh;
+  overflow: hidden;
+}
+body.semantic-review-mode .topbar {
+  position: fixed;
+}
+.workspace.semantic-review-on {
+  position: fixed;
+  inset: 0;
+  display: block;
+  height: 100dvh;
+  overflow: hidden;
+}
+.workspace.semantic-review-on .canvas-holder {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  min-height: 0;
+}
+.workspace.semantic-review-on > .hud-left,
+.workspace.semantic-review-on > .hud-right,
+.workspace.semantic-review-on .hud-legend {
+  display: none;
+}
+@media (max-width: 760px) {
+  .workspace.semantic-review-on .hud-bottom {
+    display: none;
+  }
+  .semantic-review-panel {
+    bottom: 12px;
+  }
+}
+.review-table tbody tr {
+  cursor: pointer;
+}
+.review-table tbody tr:hover {
+  background: var(--panel-2);
+}
+.semantic-object-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-small);
+}
+.semantic-object-nav > span {
+  min-width: 110px;
+  text-align: center;
+}
+.semantic-review-panel > .semantic-scope {
+  display: block;
+  margin: 0;
+  font-size: var(--fs-micro);
+}
+
+/* --- панели - карточки с отступом от шапки и краёв (просьба владельца, 17.10.2026) ---
+   Панели стоят на расстоянии --inset от шапки, краёв и низа экрана, со скруглёнными углами и
+   тенью: план под ними виден по периметру. Ширина для центровки полосы кнопок учитывает
+   отступ. Кнопка сворачивания стоит на одной линии со строкой рядом. */
+@media (min-width: 1081px) {
+  .workspace {
+    --side-l: calc(var(--hud-left-w) + var(--inset));
+    --side-r: calc(var(--hud-right-w) + var(--inset));
+  }
+  .hud-left:not(.collapsed),
+  .hud-right:not(.collapsed) {
+    top: var(--inset);
+    bottom: var(--inset);
+    border-radius: var(--r-panel);
+    box-shadow:
+      var(--lift),
+      0 0 0 1px var(--hair);
+  }
+  .hud-left:not(.collapsed) {
+    left: var(--inset);
+  }
+  .hud-right:not(.collapsed) {
+    right: var(--inset);
+  }
+  /* Вкладки правой панели начинаются на 18px: кнопка - по их середине. */
+  .hud-right > .panel-toggle {
+    top: 21px;
+  }
+}
+
+/* --- плавное сворачивание панелей плана ---
+   Свёрнутая панель не превращается мгновенно в квадрат, а уезжает за край экрана; содержимое
+   гаснет и становится недоступным с клавиатуры, кнопка сворачивания остаётся у края карты
+   отдельной плашкой. Геометрия панели при этом прежняя, поэтому движется только transform. */
+@media (min-width: 1081px) {
+  .page-run > .hud-left,
+  .page-run > .hud-right {
+    transition:
+      transform var(--dur-3) var(--ease-out),
+      box-shadow var(--dur-3) var(--ease-out);
+  }
+  .page-run > .hud-left.collapsed,
+  .page-run > .hud-right.collapsed {
+    top: var(--inset);
+    bottom: var(--inset);
+    height: auto;
+    border-radius: var(--r-panel);
+    box-shadow: none;
+    animation: none;
+    /* Кнопка выходит за край уехавшей панели и не должна обрезаться. */
+    overflow: visible;
+  }
+  .page-run > .hud-left.collapsed {
+    left: var(--inset);
+    width: var(--hud-left-w);
+    transform: translateX(calc(-100% - var(--inset) - 8px));
+  }
+  .page-run > .hud-right.collapsed {
+    right: var(--inset);
+    width: var(--hud-right-w);
+    transform: translateX(calc(100% + var(--inset) + 8px));
+  }
+  /* Содержимое гаснет быстрее, чем уезжает панель; при разворачивании - проявляется. */
+  .page-run > .hud > :not(.panel-toggle) {
+    transition:
+      opacity var(--dur-2) var(--ease-out),
+      visibility 0s;
+  }
+  .page-run > .hud.collapsed > :not(.panel-toggle) {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity var(--dur-1) var(--ease-in),
+      visibility 0s linear var(--dur-3);
+  }
+  /* Кнопка: 40 x 40 в углу панели; у свёрнутой - плашка у края карты. Сдвиг считается от
+     угла панели, которая уехала на свою ширину и отступ. */
+  .page-run > .hud > .panel-toggle {
+    top: 6px;
+    right: 6px;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--r-control);
+    transition:
+      transform var(--dur-3) var(--ease-out),
+      background-color var(--dur-1),
+      box-shadow var(--dur-3),
+      color var(--dur-1);
+  }
+  .page-run > .hud-right > .panel-toggle {
+    top: 17px;
+  }
+  .page-run > .hud.collapsed > .panel-toggle {
+    background: var(--panel);
+    color: var(--bone);
+    border-radius: var(--r-panel);
+    box-shadow:
+      var(--lift),
+      0 0 0 1px var(--hair);
+  }
+  .page-run > .hud-left.collapsed > .panel-toggle {
+    transform: translate(calc(var(--inset) + 54px), -6px);
+  }
+  .page-run > .hud-right.collapsed > .panel-toggle {
+    top: 6px;
+    transform: translate(calc(-1 * (var(--hud-right-w) + var(--inset) + 2px)), -6px);
+  }
+}
+
+/* Строка газонов в сводке - текстом между блоком «Проверить» и журналом сборки. */
+.hud-scroll > .quality-line {
+  margin-top: 14px;
+}
+
+/* Полоса кнопок - по центру экрана, а не свободной области: при сворачивании одной панели
+   центр свободной области смещался, и полоса уезжала вслед (просьба владельца, 17.10.2026).
+   С обеими открытыми панелями разница с центром области - полтора десятка пикселей. */
+@media (min-width: 1081px) {
+  .page-run .hud-bottom {
+    left: 50%;
+    max-width: calc(100% - 2 * (var(--hud-right-w) + var(--inset) * 2));
+    transition: none;
+  }
+}
+
+/* Отчёты в окне файлов: название, под ним что внутри, размер справа. */
+.artifact-main a {
+  align-items: center;
+  padding: 10px 12px;
+}
+.artifact-name {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.artifact-name b {
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--bone);
+}
+.artifact-name span {
+  font-size: var(--fs-small);
+  color: var(--bone-3);
+}
+.hud-foot .sheet-button {
+  margin-top: 6px;
+}
+.artifact-list .size {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* Кнопки сворачивания панелей - всегда на тоне, а не только под курсором: стрелка без фона
+   читалась как значок, а не как кнопка (просьба владельца, 17.10.2026). */
+.panel-toggle,
+.page-run > .hud > .panel-toggle {
+  background: var(--panel-2);
+  color: var(--bone-2);
+}
+.panel-toggle:hover,
+.page-run > .hud > .panel-toggle:hover {
+  background: var(--panel-3);
+  color: var(--bone);
+}
+/* Подстрока блока «Что проверить»: часть отклонённых мест, сдвинута под свою строку. */
+.run-facts .run-sub-fact {
+  padding-left: 12px;
+}
+.run-facts .run-sub-fact dt {
+  color: var(--bone-3);
+}
+
+/* Левая панель - по высоте содержимого: после переноса деревьев и кустарников в состав справа
+   она короче экрана, и план под ней виден ниже. Длинная сводка прокручивается в пределах окна. */
+@media (min-width: 1081px) {
+  .page-run > .hud-left:not(.collapsed) {
+    bottom: auto;
+    max-height: calc(100% - var(--inset) * 2);
+  }
+}

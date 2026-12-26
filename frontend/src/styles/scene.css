@@ -1,0 +1,1545 @@
+/* --- 3D-вид: сцена во весь экран, панели рабочего места поверх --- */
+
+.page-scene {
+  background: #1b1f24;
+}
+.page-scene .canvas-holder {
+  cursor: pointer;
+}
+.scene-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+  touch-action: none;
+}
+.scene-canvas:focus-visible {
+  outline: 2px solid var(--accent-halo);
+  outline-offset: -4px;
+}
+
+/* Левая панель короче, чем на плане: сведения о сцене, без правки. */
+.scene-head {
+  max-height: min(46vh, calc(100% - var(--inset) * 2 - var(--tools)));
+}
+.scene-facts p {
+  margin: 0 0 8px;
+  font-size: var(--fs-small);
+  line-height: 1.45;
+  color: var(--bone-2);
+}
+.scene-facts .notice {
+  margin-top: 8px;
+}
+
+.scene-panel {
+  right: var(--inset);
+  top: var(--inset);
+  width: 300px;
+  max-height: calc(100% - var(--inset) * 3 - var(--tools));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.scene-field {
+  margin-bottom: 14px;
+}
+.scene-field .hud-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.scene-value {
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+  color: var(--bone);
+}
+.scene-field input[type='range'] {
+  width: 100%;
+  accent-color: var(--bone);
+}
+
+/* Предустановка света - действие, а не состояние: тихая кнопка под сезоном. */
+.scene-light-preset {
+  width: 100%;
+  margin: 0 0 12px;
+}
+
+/* Переключатель из нескольких значений: одна полоса, выбранное залито. */
+.segmented {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  background: var(--panel-2);
+  border: 1px solid var(--hair);
+  border-radius: var(--r-control);
+}
+.segmented button {
+  flex: 1 1 0;
+  min-height: 30px;
+  padding: 5px 6px;
+  background: transparent;
+  color: var(--bone-2);
+  border: 0;
+  border-radius: 5px;
+  font-size: var(--fs-micro);
+  white-space: nowrap;
+}
+.segmented button:hover {
+  color: var(--bone);
+}
+.segmented button[aria-checked='true'] {
+  background: var(--bone);
+  color: var(--inverse);
+}
+.segmented button:focus-visible {
+  outline: 2px solid var(--bone);
+  outline-offset: 1px;
+}
+
+.scene-shot-buttons {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.scene-shots {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.scene-shots a {
+  display: block;
+  color: var(--bone-3);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-micro);
+  text-decoration: none;
+}
+.scene-shots img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  margin-bottom: 3px;
+  border: 1px solid var(--hair-2);
+  border-radius: 4px;
+}
+.scene-shots a:hover img {
+  border-color: var(--bone);
+}
+
+.scene-bar {
+  align-items: center;
+}
+.scene-speed {
+  padding: 0 10px;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-micro);
+  color: var(--bone-3);
+  white-space: nowrap;
+}
+
+/* Подсказка по управлению - по центру снизу, пока мышь не захвачена. */
+.scene-help {
+  left: 50%;
+  bottom: calc(var(--inset) * 2 + var(--tools));
+  transform: translateX(-50%);
+  width: min(620px, calc(100% - var(--inset) * 2));
+  padding: 11px 15px;
+  font-size: var(--fs-small);
+  color: var(--bone-2);
+  pointer-events: none;
+}
+.scene-help p {
+  margin: 0;
+  line-height: 1.5;
+}
+.scene-help p + p {
+  margin-top: 5px;
+}
+.scene-keys {
+  color: var(--bone-3);
+}
+.scene-help kbd {
+  display: inline-block;
+  min-width: 20px;
+  padding: 0 5px;
+  margin: 0 1px;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-micro);
+  line-height: 18px;
+  text-align: center;
+  color: var(--bone);
+  background: var(--panel-2);
+  border: 1px solid var(--hair-2);
+  border-radius: 4px;
+}
+
+/* Что под прицелом: строка вида, латынь и размер в выбранном возрасте. */
+.scene-hover {
+  left: 50%;
+  top: calc(50% + 28px);
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 7px 12px;
+  font-size: var(--fs-micro);
+  color: var(--bone-2);
+  text-align: center;
+  pointer-events: none;
+  white-space: nowrap;
+}
+/* Без захвата мыши подпись - того, что под курсором, и висит сверху, не заслоняя его. */
+.scene-hover[data-anchor='top'] {
+  top: var(--inset);
+}
+.scene-hover strong {
+  font-size: var(--fs-small);
+  color: var(--bone);
+}
+.scene-crosshair {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  pointer-events: none;
+  background:
+    linear-gradient(#fff, #fff) center / 2px 14px no-repeat,
+    linear-gradient(#fff, #fff) center / 14px 2px no-repeat;
+  filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.8));
+  opacity: 0.85;
+}
+
+.scene-unhide {
+  left: var(--inset);
+  bottom: var(--inset);
+  padding: 6px 12px;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-micro);
+  color: var(--bone-2);
+  opacity: 0.55;
+}
+.scene-unhide:hover,
+.scene-unhide:focus-visible {
+  opacity: 1;
+}
+
+/* Вспышка снимка: короткая, чтобы было видно, что кадр взят. */
+.scene-flash {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  background: #fff;
+  pointer-events: none;
+  animation: scene-flash 0.35s ease-out forwards;
+}
+@keyframes scene-flash {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene-flash {
+    animation-duration: 0.01s;
+  }
+}
+
+/* Сборка сцены - отдельный экран цвета страницы, а не текст на тёмном поле: знак сервиса
+   дышит, полоса хода едет масштабом (без пересчёта ширины), этапы отмечаются по мере сборки. */
+.scene-loading {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--gutter);
+  background: var(--ground);
+  color: var(--bone);
+  animation: fade var(--dur-2) var(--ease-out);
+}
+.scene-loader {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  width: min(380px, 100%);
+  text-align: center;
+}
+.scene-loader-mark {
+  display: block;
+  margin-bottom: 6px;
+  border-radius: 8px;
+}
+.scene-loader .square-loader {
+  margin: 8px 0 18px;
+}
+@keyframes breathe {
+  50% {
+    transform: scale(0.92);
+    opacity: 0.75;
+  }
+}
+.scene-loader[data-problem] .scene-loader-mark {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+.scene-loader-title {
+  margin: 0;
+  font-size: var(--fs-title);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.scene-loader-stage {
+  margin: -6px 0 4px;
+  min-height: 1.5em;
+  font-size: var(--fs-body);
+  font-variant-numeric: tabular-nums;
+  color: var(--bone-2);
+}
+.scene-progress {
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--panel-3);
+  overflow: hidden;
+}
+.scene-progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--bone);
+  transform-origin: left;
+  transition: transform var(--dur-3) var(--ease-out);
+}
+.scene-steps {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  margin: 10px 0 6px;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+.scene-steps li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--fs-small);
+  color: var(--bone-3);
+  transition: color var(--dur-2);
+}
+/* Отметка этапа: пустой кружок - впереди, пульсирующая точка - идёт, галочка - готово. */
+.scene-steps li::before {
+  content: '';
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--hair-2);
+}
+.scene-steps li[data-state='active'] {
+  color: var(--bone);
+  font-weight: 600;
+}
+.scene-steps li[data-state='active']::before {
+  background: radial-gradient(circle, var(--bone) 0 3px, transparent 3.5px);
+  box-shadow: inset 0 0 0 1.5px var(--bone);
+  animation: breathe 1.2s var(--ease-out) infinite;
+}
+.scene-steps li[data-state='done'] {
+  color: var(--bone-2);
+}
+/* Галочка - знаком шрифта на зелёном круге: без SVG и без адресов в стилях (бандл проверяется
+   на отсутствие ссылок в интернет, tests/test_spa.py). */
+.scene-steps li[data-state='done']::before {
+  content: '\2713';
+  display: grid;
+  place-items: center;
+  background: var(--ok);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: none;
+  animation: pop-in var(--dur-2) var(--ease-spring);
+}
+.scene-loader-back {
+  margin-top: 6px;
+  font-size: var(--fs-small);
+  color: var(--bone-3);
+}
+.scene-loader-back:hover {
+  color: var(--bone);
+}
+
+/* Узкий экран: рабочее место становится страницей, и шапка сцены ложится на фон страницы, а
+   не на панель. Тёмный фон под ней давал контраст 1,1:1. */
+@media (max-width: 1080px) {
+  .page-scene {
+    background: var(--ground);
+  }
+  .scene-help {
+    display: none;
+  }
+  /* Полоса камеры - в потоке под сценой, как полоса хода на рабочем месте: прибитая к низу
+     окна, она ложилась на пульт и закрывала его. */
+  .scene-bar {
+    position: static;
+    order: 3;
+    margin: 12px var(--gutter) 16px;
+    align-self: flex-start;
+  }
+  /* Пульт - полосой под сведениями, как правая панель рабочего места: поверх сцены он
+     закрывал текст сведений. */
+  .scene-panel {
+    position: static;
+    width: auto;
+    max-height: none;
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+    box-shadow: none;
+    order: 5;
+  }
+}
+
+@media (max-width: 620px) {
+  /* Полоса камеры в 390 px не помещается: прокрутка внутри полосы, а не у всей страницы. */
+  /* В 390 px кнопки переносятся на вторую строку: прокрутку внутри полосы никто не замечал. */
+  .scene-bar {
+    max-width: calc(100% - var(--gutter) * 2);
+    flex-wrap: wrap;
+  }
+  .scene-bar button,
+  .scene-bar .scene-speed {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+}
+
+/* --- Галерея автоматических кадров и фото: модальный <dialog> поверх всей страницы --- */
+.scene-gallery {
+  position: fixed;
+  inset: 0;
+  margin: calc(var(--inset) + var(--bar)) auto var(--inset);
+  width: min(1120px, calc(100% - var(--inset) * 2));
+  max-width: none;
+  height: fit-content;
+  max-height: calc(100% - var(--inset) * 3 - var(--bar));
+  overflow: auto;
+  padding: 16px 18px;
+  color: var(--bone);
+  background: var(--panel);
+  border: 0;
+  animation: pop-in var(--dur-3) var(--ease-out);
+  border-radius: var(--r-panel);
+  box-shadow: var(--lift);
+}
+.scene-gallery::backdrop {
+  background: rgb(20 18 15 / 35%);
+}
+.gallery-head h2:focus {
+  outline: none;
+}
+/* Пока открыта галерея, панели сцены под ней не нужны и не должны просвечивать. */
+.page-scene[data-gallery='open'] .scene-left,
+.page-scene[data-gallery='open'] .scene-panel,
+.page-scene[data-gallery='open'] .scene-help,
+.page-scene[data-gallery='open'] .scene-bar {
+  visibility: hidden;
+}
+.gallery-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 10px;
+}
+.gallery-head h2 {
+  margin: 0 0 4px;
+  font-size: var(--fs-strong);
+}
+.gallery-head .hint {
+  margin: 0;
+  max-width: 62ch;
+}
+.gallery-tools {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.gallery-scenery {
+  margin: 4px 0 12px;
+}
+.gallery-scenery label {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  font-size: var(--fs-small);
+  color: var(--bone);
+  cursor: pointer;
+}
+.gallery-scenery input {
+  margin: 0;
+  accent-color: var(--bone);
+}
+.gallery-scenery .hint {
+  margin: 2px 0 0 21px;
+}
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gallery-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border: 1px solid var(--hair-2);
+  border-radius: 4px;
+}
+.gallery-label {
+  margin: 6px 0 0;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--bone);
+}
+.gallery-species {
+  margin: 2px 0 0;
+  font-style: italic;
+}
+.gallery-actions {
+  display: flex;
+  gap: 6px;
+  margin: 8px 0 6px;
+}
+.gallery-actions .button {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+.gallery-photo a:hover img {
+  border-color: var(--bone);
+}
+.gallery-sub {
+  margin: 18px 0 8px;
+  font-size: var(--fs-small);
+  color: var(--bone-2);
+}
+@media (max-width: 640px) {
+  .gallery-head {
+    flex-direction: column;
+  }
+  .gallery-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.gallery-frame {
+  position: relative;
+}
+/* Кольцо на снятой посадке: поверх превью, в самом кадре его нет - модель фото
+   перенесла бы его на снимок. */
+.gallery-mark {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2px var(--edge),
+    0 1px 4px rgb(0 0 0 / 45%);
+  pointer-events: none;
+}
+.gallery-photo {
+  margin: 6px 0 0;
+}
+.gallery-photo figcaption {
+  margin-top: 3px;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-micro);
+  color: var(--bone-3);
+}
+.gallery-photo figcaption a {
+  color: var(--bone);
+}
+
+/* Узкий экран: галерея во весь экран. Правило стоит после базового, иначе то его перебивает. */
+@media (max-width: 1080px) {
+  .scene-gallery {
+    margin: var(--inset);
+    width: auto;
+    max-height: calc(100% - var(--inset) * 2);
+  }
+}
+
+/* Четыре кадра посадки - два на два, а не три и один. Карточка - колонка, кнопки прижаты к низу:
+   разная длина списка видов не сдвигает их. */
+.gallery-grid[data-count='4'] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.gallery-card {
+  display: flex;
+  flex-direction: column;
+}
+.gallery-species {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.gallery-actions {
+  margin-top: auto;
+  padding-top: 8px;
+}
+@media (max-width: 640px) {
+  .gallery-grid[data-count='4'] {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --- Полоса камеры: группы действий, значок и подпись на каждой кнопке, клавиша меткой --- */
+.scene-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+}
+.bar-group {
+  display: flex;
+  gap: 2px;
+  padding-right: 4px;
+  margin-right: 2px;
+  border-right: 1px solid var(--hair);
+}
+.bar-group:last-of-type {
+  border-right: 0;
+}
+:is(.scene-bar, .media-actions) .bar-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 6px 10px;
+  background: transparent;
+  color: var(--bone);
+  border: 0;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  white-space: nowrap;
+}
+:is(.scene-bar, .media-actions) .bar-button .icon {
+  flex: none;
+  color: var(--bone-2);
+}
+:is(.scene-bar, .media-actions) .bar-button:hover:not(:disabled) {
+  background: var(--panel-2);
+}
+:is(.scene-bar, .media-actions) .bar-button[aria-pressed='true'] {
+  background: var(--panel-2);
+  box-shadow: inset 0 0 0 1.5px var(--bone);
+  font-weight: 600;
+}
+:is(.scene-bar, .media-actions) .bar-button[aria-pressed='true'] .icon {
+  color: var(--bone);
+}
+:is(.scene-bar, .media-actions) .bar-button.accent {
+  background: var(--bone);
+  color: var(--inverse);
+}
+:is(.scene-bar, .media-actions) .bar-button.accent .icon {
+  color: var(--inverse);
+}
+:is(.scene-bar, .media-actions) .bar-button.accent .bar-key {
+  color: var(--inverse);
+  border-color: color-mix(in srgb, var(--inverse) 40%, transparent);
+}
+:is(.scene-bar, .media-actions) .bar-button.accent:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--bone) 85%, var(--inverse));
+}
+:is(.scene-bar, .media-actions) .bar-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+:is(.scene-bar, .media-actions) .bar-button:focus-visible {
+  outline: 2px solid var(--bone);
+  outline-offset: 1px;
+}
+.bar-key {
+  min-width: 18px;
+  padding: 0 4px;
+  border: 1px solid var(--hair-2);
+  border-radius: 4px;
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  line-height: 16px;
+  text-align: center;
+  color: var(--bone-3);
+  background: transparent;
+}
+.bar-meta {
+  padding: 0 10px;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-micro);
+  color: var(--bone-3);
+  white-space: nowrap;
+}
+.icon.spin {
+  animation: bar-spin 1s linear infinite;
+}
+@keyframes bar-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .icon.spin {
+    animation: none;
+  }
+}
+
+/* Уведомление сверху по центру: кадр ушёл в нейросеть, снимок не получился. Внизу его
+   перекрывала подсказка по управлению. */
+.scene-toast {
+  left: 50%;
+  top: calc(var(--inset) * 2 + var(--bar));
+  transform: translateX(-50%);
+  max-width: min(620px, calc(100% - var(--inset) * 2));
+  padding: 10px 14px;
+  font-size: var(--fs-small);
+  line-height: 1.4;
+}
+
+/* --- Снимки: у каждого кнопка «в фото» --- */
+.scene-shots li {
+  display: grid;
+  gap: 4px;
+}
+.scene-shots li .ghost.small {
+  justify-self: start;
+  min-height: 26px;
+  padding: 2px 8px;
+  font-size: var(--fs-micro);
+}
+
+/* --- Фото нейросетью: режим, очередь, полоса хода, готовое фото --- */
+.photo-mode {
+  margin: 6px 0 10px;
+  font-size: var(--fs-small);
+}
+
+/* --- Пульт: шапка со сворачиванием и разделы по смыслу --- */
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px 8px 16px;
+  border-bottom: 1px solid var(--hair);
+}
+.page-scene .panel-title {
+  margin: 0;
+  font-size: var(--fs-body);
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--bone);
+}
+.scene-panel[data-collapsed='true'] {
+  width: auto;
+}
+.scene-panel[data-collapsed='true'] .panel-head {
+  border-bottom: 0;
+  gap: 12px;
+}
+.scene-section {
+  border-bottom: 1px solid var(--hair);
+}
+.scene-section:last-child {
+  border-bottom: 0;
+}
+.scene-section > summary {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 12px 0;
+  list-style: none;
+  cursor: pointer;
+}
+.scene-section > summary::-webkit-details-marker {
+  display: none;
+}
+.scene-section > summary::before {
+  content: '';
+  flex: none;
+  align-self: center;
+  width: 7px;
+  height: 7px;
+  border-right: 1.6px solid var(--bone-2);
+  border-bottom: 1.6px solid var(--bone-2);
+  transform: rotate(-45deg);
+  transition: transform 0.15s;
+}
+.scene-section[open] > summary::before {
+  transform: rotate(45deg);
+}
+.scene-section > summary:focus-visible {
+  outline: 2px solid var(--bone);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.section-title {
+  font-size: var(--fs-small);
+  font-weight: 700;
+  color: var(--bone);
+}
+.section-summary {
+  margin-left: auto;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-micro);
+  color: var(--bone-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.section-body {
+  padding-bottom: 6px;
+}
+.scene-more {
+  margin-top: 12px;
+}
+.scene-more[open] summary {
+  margin-bottom: 6px;
+}
+
+.media-badge {
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgb(20 18 15 / 72%);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 14px;
+}
+.media-badge[data-bad='true'] {
+  background: var(--bad);
+}
+.viewer-meta .media-badge {
+  position: static;
+  margin-right: 6px;
+}
+.media-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 3px;
+  background: rgb(20 18 15 / 35%);
+}
+.media-progress span {
+  display: block;
+  height: 100%;
+  background: #fff;
+  transition: width 1s linear;
+}
+
+/* --- Левый столбец: карточка улицы и панель «Снимки и фото» друг под другом --- */
+.scene-left {
+  position: absolute;
+  left: var(--inset);
+  top: var(--inset);
+  bottom: calc(var(--inset) * 2 + 46px);
+  width: var(--hud-left-w);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none;
+}
+.scene-left > .hud {
+  position: relative;
+  left: auto;
+  top: auto;
+  width: auto;
+  pointer-events: auto;
+}
+.scene-left .scene-head {
+  flex: none;
+  max-height: none;
+}
+.scene-media {
+  display: flex;
+  flex-direction: column;
+  flex: 0 1 auto;
+  min-height: 0;
+  padding: 12px 14px;
+}
+.media-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.media-head h2 {
+  margin: 0;
+  font-size: var(--fs-small);
+  font-weight: 700;
+  color: var(--bone);
+}
+.media-count {
+  margin-left: 4px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+  color: var(--bone-3);
+}
+/* Снимки прокручиваются внутри панели; растушёвка снизу говорит, что список продолжается, а не
+   обрезан краем (жюри дизайна, итерация 12). */
+.media-list {
+  display: grid;
+  gap: 14px;
+  min-height: 0;
+  margin: 10px -4px 0 0;
+  padding: 0 4px 20px 0;
+  overflow-y: auto;
+  list-style: none;
+  scrollbar-width: thin;
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
+}
+.media-empty {
+  margin-top: 10px;
+}
+.media-card {
+  display: grid;
+  gap: 6px;
+}
+.media-open {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  background: var(--panel-2);
+  border: 1px solid var(--hair-2);
+  border-radius: 8px;
+  cursor: zoom-in;
+}
+.media-open img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.media-open:hover,
+.media-open:focus-visible {
+  border-color: var(--bone);
+  outline: none;
+}
+.media-card[data-pending='true'] .media-open img {
+  opacity: 0.55;
+}
+.media-info {
+  display: grid;
+  gap: 1px;
+  margin: 0;
+  font-size: var(--fs-micro);
+  color: var(--bone-3);
+}
+.media-info strong {
+  overflow: hidden;
+  font-size: var(--fs-small);
+  color: var(--bone);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.media-info .bad {
+  color: var(--bad);
+}
+.media-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.media-card-actions .button {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+/* --- Просмотр: непрозрачный экран, кадр вписан в окно, листание по бокам --- */
+.media-viewer {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  max-width: none;
+  height: 100vh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #0f0e0d;
+  color: #fff;
+}
+.media-viewer::backdrop {
+  background: #0f0e0d;
+}
+.media-viewer[open] {
+  display: flex;
+  flex-direction: column;
+}
+.viewer-head,
+.viewer-foot {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 24px;
+}
+.viewer-head h2 {
+  margin: 0;
+  font-size: var(--fs-strong);
+  color: #fff;
+}
+.viewer-meta {
+  margin: 4px 0 0;
+  font-size: var(--fs-small);
+  color: rgb(255 255 255 / 75%);
+}
+.viewer-meta .media-badge {
+  position: static;
+  margin-right: 6px;
+}
+.viewer-count {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-small);
+  color: rgb(255 255 255 / 70%);
+}
+.media-viewer .ghost.small,
+.media-viewer .ghost.small.button {
+  color: #fff;
+  border-color: rgb(255 255 255 / 45%);
+}
+.viewer-stage {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-height: 0;
+  padding: 0 16px;
+}
+.viewer-stage img {
+  display: block;
+  flex: 0 1 auto;
+  min-width: 0;
+  width: auto;
+  height: auto;
+  max-width: calc(100vw - 180px);
+  max-height: calc(100vh - 180px);
+  object-fit: contain;
+  border-radius: 6px;
+}
+.viewer-nav {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 14%);
+  color: #fff;
+  font-size: 30px;
+  line-height: 1;
+  cursor: pointer;
+}
+.viewer-nav:hover:not(:disabled) {
+  background: rgb(255 255 255 / 26%);
+}
+.viewer-nav:disabled {
+  visibility: hidden;
+}
+.viewer-status {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: rgb(15 14 13 / 80%);
+  font-size: var(--fs-small);
+}
+.viewer-sides {
+  width: 240px;
+}
+.viewer-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+@media (max-width: 640px) {
+  .viewer-stage img {
+    max-width: calc(100vw - 110px);
+  }
+  .viewer-nav {
+    width: 36px;
+    height: 36px;
+  }
+  .viewer-foot {
+    flex-wrap: wrap;
+  }
+}
+
+/* Узкий экран: левый столбец разбирается в поток страницы, как остальные панели. */
+@media (max-width: 1080px) {
+  .scene-left {
+    display: contents;
+  }
+  .scene-left > .hud {
+    width: auto;
+  }
+  .scene-media {
+    order: 4;
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+  }
+  .media-list {
+    overflow: visible;
+  }
+}
+
+.media-card-actions .media-delete {
+  margin-left: auto;
+}
+
+/* Свёрнутые панели - квадратная кнопка со стрелкой у своего края (.hud.collapsed). */
+.scene-left > .hud.collapsed {
+  width: 42px;
+  height: 42px;
+}
+.scene-panel.collapsed {
+  width: 42px;
+  height: 42px;
+}
+.scene-panel .panel-head {
+  padding-right: 44px;
+}
+
+/* --- Шапка «Снимки и фото»: три способа снять, под ними настройки каждого --- */
+.media-head {
+  padding-right: 34px;
+}
+.media-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+}
+.media-actions .bar-button {
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  min-height: 54px;
+  padding: 7px 4px 6px;
+  border: 1px solid var(--hair-2);
+  font-size: var(--fs-micro);
+  white-space: normal;
+  text-align: center;
+  line-height: 1.2;
+}
+.media-actions .bar-button.accent {
+  border-color: var(--bone);
+}
+/* Клавиши - в подсказке кнопки: в узкой сетке они теснят подпись. */
+.media-actions .bar-key {
+  display: none;
+}
+.media-options {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--hair);
+}
+.media-options > div {
+  display: grid;
+  gap: 4px;
+}
+/* Подпись группы строкой над переключателями: так оба переключателя фото ИИ встают в ряд.
+   Промпт - в строке подписи справа, это настройка всей группы. */
+.media-options dt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 22px;
+  font-size: var(--fs-micro);
+  color: var(--bone-3);
+}
+.media-options dt .chip {
+  min-height: 22px;
+  padding: 1px 8px;
+}
+.media-options dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 0;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 26px;
+  padding: 3px 10px;
+  font-family: inherit;
+  font-size: var(--fs-micro);
+  color: var(--bone-2);
+  background: transparent;
+  border: 1px solid var(--hair-2);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.chip:hover {
+  background: var(--panel-2);
+  color: var(--bone);
+}
+.chip[aria-pressed='true'] {
+  color: var(--inverse);
+  background: var(--bone);
+  border-color: var(--bone);
+}
+.chip[aria-pressed='true']::before {
+  content: '✓';
+  font-size: 10px;
+}
+.chip:focus-visible {
+  outline: 2px solid var(--bone);
+  outline-offset: 1px;
+}
+.chip .icon {
+  width: 13px;
+  height: 13px;
+}
+.chip-prompt[data-custom='true'] {
+  color: var(--bone);
+  border-style: dashed;
+  border-color: var(--bone);
+  font-weight: 600;
+}
+
+/* Свёрнутая панель снимков - кнопка со значком фотоаппарата и числом снимков. */
+.panel-toggle .toggle-count {
+  position: absolute;
+  top: -3px;
+  right: -5px;
+  min-width: 16px;
+  padding: 0 4px;
+  font-variant-numeric: tabular-nums;
+  font-size: 10px;
+  line-height: 16px;
+  color: var(--inverse);
+  background: var(--bone);
+  border-radius: 8px;
+}
+.scene-media.collapsed {
+  flex: none;
+  padding: 0;
+}
+
+/* --- Окно промпта фото нейросетью --- */
+.prompt-dialog {
+  width: min(760px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  padding: 20px 22px 18px;
+  color: var(--bone);
+  background: var(--panel);
+  border: 1px solid var(--hair-2);
+  border-radius: 12px;
+  box-shadow: 0 18px 60px rgb(0 0 0 / 28%);
+}
+.prompt-dialog::backdrop {
+  background: rgb(20 18 15 / 45%);
+}
+.prompt-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.prompt-dialog .hint {
+  margin: 0;
+}
+.prompt-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.prompt-head h2 {
+  margin: 0;
+  font-size: var(--fs-strong);
+}
+.prompt-state {
+  font-size: var(--fs-micro);
+  color: var(--bone-3);
+}
+.prompt-state[data-custom='true'] {
+  color: var(--bone);
+  font-weight: 600;
+}
+.prompt-field {
+  display: grid;
+  gap: 5px;
+  font-size: var(--fs-small);
+  color: var(--bone-2);
+}
+.prompt-field textarea {
+  width: 100%;
+  resize: vertical;
+  padding: 8px 10px;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--bone);
+  background: var(--panel-2);
+  border: 1px solid var(--hair-2);
+  border-radius: 6px;
+}
+.prompt-field textarea:focus-visible {
+  outline: 2px solid var(--bone);
+  outline-offset: 1px;
+}
+.prompt-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+/* У снимка один переключатель: он встаёт в строку подписи. */
+.media-options > .media-option-row {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+
+/* Сводка сцены - сеткой 2 x 2, как сводка прогона: разделитель только между колонками. */
+/* Сводка сцены - те же плитки, что на плане (.run-breakdown), в две строки. */
+.scene-breakdown {
+  margin: 4px 0 14px;
+  gap: 8px;
+}
+.scene-breakdown > div {
+  padding: 11px 12px;
+}
+.scene-breakdown dt {
+  white-space: nowrap;
+}
+
+/* --- 3D-вид в общей оболочке: тот же язык, что у плана ---
+   Карточка улицы со снимками слева и пульт справа прилегают к краям экрана, как сводка и
+   состав плана; свёрнутая панель - одна кнопка у края сцены. Полоса камеры и подсказки
+   плавают над сценой. */
+.page-scene .hud {
+  border-radius: var(--r-panel);
+  box-shadow:
+    var(--lift),
+    0 0 0 1px var(--hair);
+}
+.page-scene .scene-left {
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: var(--hud-left-w);
+  gap: 0;
+}
+.page-scene .scene-left > .hud {
+  border-radius: 0;
+  box-shadow: 1px 0 0 var(--hair);
+}
+.page-scene .scene-left > .hud-left {
+  position: relative;
+  top: auto;
+  bottom: auto;
+  left: auto;
+  width: auto;
+  animation: slide-left var(--dur-3) var(--ease-out);
+}
+.page-scene .scene-left > .scene-media {
+  flex: 1 1 auto;
+  padding: 18px 22px;
+  box-shadow:
+    1px 0 0 var(--hair),
+    inset 0 1px 0 var(--hair);
+  animation: slide-left var(--dur-3) var(--ease-out) 60ms backwards;
+}
+/* Свёрнутая карточка - кнопка у края сцены, а не полоса во всю высоту. */
+.page-scene .scene-left > .hud.collapsed {
+  flex: none;
+  width: 44px;
+  margin: var(--inset) 0 0 var(--inset);
+  padding: 0;
+  border-radius: var(--r-panel);
+  box-shadow:
+    var(--lift),
+    0 0 0 1px var(--hair);
+}
+.page-scene .scene-left:has(> .hud.collapsed + .hud.collapsed),
+.page-scene .scene-left:has(> .hud.collapsed:only-child) {
+  bottom: auto;
+}
+.page-scene .scene-panel:not([data-collapsed='true']) {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--hud-right-w);
+  max-height: none;
+  border-radius: 0;
+  box-shadow: -1px 0 0 var(--hair);
+}
+.scene-head-title {
+  margin: 0;
+  padding: 20px 56px 0 22px;
+  font-size: var(--fs-body);
+  font-weight: 700;
+  color: var(--bone);
+}
+.page-scene .scene-head .hud-scroll {
+  padding-top: 14px;
+}
+.page-scene .scene-panel {
+  animation: slide-right var(--dur-3) var(--ease-out);
+}
+/* Полоса камеры и подсказка - по центру сцены между панелями. */
+.workspace.page-scene {
+  --side-l: var(--hud-left-w);
+  --side-r: var(--hud-right-w);
+}
+.workspace.page-scene:has(.scene-left > .hud.collapsed + .hud.collapsed) {
+  --side-l: 0px;
+}
+.workspace.page-scene:has(.scene-panel[data-collapsed='true']),
+.workspace.page-scene:not(:has(.scene-panel)) {
+  --side-r: 0px;
+}
+.page-scene .scene-bar,
+.page-scene .scene-help {
+  left: calc(var(--side-l) + (100% - var(--side-l) - var(--side-r)) / 2);
+}
+.page-scene .scene-bar {
+  bottom: 16px;
+  max-width: calc(100% - var(--side-l) - var(--side-r) - 24px);
+}
+.page-scene .scene-help {
+  bottom: 76px;
+  width: min(620px, calc(100% - var(--side-l) - var(--side-r) - 24px));
+  border-radius: var(--r-panel);
+  animation: rise var(--dur-3) var(--ease-out) 300ms backwards;
+}
+.page-scene .bar-group {
+  border-right-color: var(--hair);
+}
+:is(.scene-bar, .media-actions) .bar-button {
+  border-radius: var(--r-control);
+  transition:
+    background-color var(--dur-1),
+    transform var(--dur-2) var(--ease-spring);
+}
+:is(.scene-bar, .media-actions) .bar-button:active:not(:disabled) {
+  transform: scale(0.95);
+  transition-duration: 60ms;
+}
+:is(.scene-bar, .media-actions) .bar-button[aria-pressed='true'] {
+  background: var(--panel-3);
+  box-shadow: none;
+}
+@media (max-width: 1080px) {
+  .page-scene .scene-left,
+  .page-scene .scene-panel:not([data-collapsed='true']) {
+    width: min(var(--hud-left-w), 46vw);
+  }
+}
+/* Между прилегающими панелями полоса камеры с метками клавиш не помещается до 1600 px:
+   клавиши остаются в подсказке над полосой и во всплывающей подсказке кнопки. */
+@media (max-width: 1600px) {
+  .page-scene .scene-bar .bar-key,
+  .page-scene .scene-bar .bar-meta {
+    display: none;
+  }
+}
+@media (max-width: 1366px) {
+  .page-scene .scene-bar .bar-meta {
+    display: none;
+  }
+}
+
+/* Карточки 3D-вида - так же, как на плане: с отступом от шапки и краёв, скруглённые. */
+@media (min-width: 1081px) {
+  .page-scene .scene-left {
+    left: var(--inset);
+    top: var(--inset);
+    bottom: var(--inset);
+    gap: 10px;
+  }
+  .page-scene .scene-left > .hud:not(.collapsed) {
+    border-radius: var(--r-panel);
+    box-shadow:
+      var(--lift),
+      0 0 0 1px var(--hair);
+  }
+  .page-scene .scene-left > .hud.collapsed {
+    margin: 0;
+  }
+  .page-scene .scene-panel:not([data-collapsed='true']) {
+    top: var(--inset);
+    right: var(--inset);
+    bottom: var(--inset);
+    border-radius: var(--r-panel);
+    box-shadow:
+      var(--lift),
+      0 0 0 1px var(--hair);
+  }
+  .workspace.page-scene {
+    --side-l: calc(var(--hud-left-w) + var(--inset));
+    --side-r: calc(var(--hud-right-w) + var(--inset));
+  }
+  /* Шапка пульта - строка 52px, кнопка сворачивания по её середине. */
+  .page-scene .scene-panel .panel-head {
+    min-height: 52px;
+    padding: 0 52px 0 18px;
+  }
+  .page-scene .scene-panel > .panel-toggle {
+    top: 10px;
+  }
+  .scene-head-title {
+    padding-top: 16px;
+  }
+}
+
+/* Полоса камеры - тоже по центру экрана: сворачивание пульта её не двигает. */
+@media (min-width: 1081px) {
+  .page-scene .scene-bar,
+  .page-scene .scene-help {
+    left: 50%;
+    transition: none;
+  }
+  .page-scene .scene-bar {
+    max-width: calc(100% - 2 * (var(--hud-right-w) + var(--inset) * 2));
+  }
+}
