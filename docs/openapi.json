@@ -1,0 +1,3115 @@
+{
+  "components": {
+    "schemas": {
+      "ArtifactOut": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "size_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Размер файла; null, если его нет",
+            "title": "Size Bytes"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "url"
+        ],
+        "title": "ArtifactOut",
+        "type": "object"
+      },
+      "Body_create_photo_api_v1_runs__run_id__photos_post": {
+        "properties": {
+          "buildings": {
+            "default": true,
+            "description": "Есть ли в кадре здания; без них промпт не говорит о фасадах",
+            "title": "Buildings",
+            "type": "boolean"
+          },
+          "hour": {
+            "default": 11.0,
+            "maximum": 24.0,
+            "minimum": 0.0,
+            "title": "Hour",
+            "type": "number"
+          },
+          "image": {
+            "contentMediaType": "application/octet-stream",
+            "description": "Кадр 3D-вида, PNG, стороны кратны 32, до 2048 px",
+            "title": "Image",
+            "type": "string"
+          },
+          "modern": {
+            "default": true,
+            "description": "Современные московские фасады: объём и этажность домов те же",
+            "title": "Modern",
+            "type": "boolean"
+          },
+          "negative": {
+            "default": "",
+            "description": "Свой негативный промпт",
+            "maxLength": 4000,
+            "title": "Negative",
+            "type": "string"
+          },
+          "prompt": {
+            "default": "",
+            "description": "Свой промпт вместо собранного сервисом",
+            "maxLength": 4000,
+            "title": "Prompt",
+            "type": "string"
+          },
+          "scenery": {
+            "default": false,
+            "description": "Разрешить модели дорисовать фон и деревья, которых нет в плане",
+            "title": "Scenery",
+            "type": "boolean"
+          },
+          "season": {
+            "$ref": "#/components/schemas/Season",
+            "default": "summer"
+          },
+          "shot": {
+            "default": "",
+            "description": "Подпись кадра в галерее",
+            "maxLength": 160,
+            "title": "Shot",
+            "type": "string"
+          },
+          "shrubs": {
+            "default": "",
+            "description": "Латинские названия кустарников в кадре через запятую",
+            "title": "Shrubs",
+            "type": "string"
+          },
+          "species": {
+            "default": "",
+            "description": "Латинские названия деревьев в кадре через запятую",
+            "title": "Species",
+            "type": "string"
+          },
+          "viewpoint": {
+            "$ref": "#/components/schemas/Viewpoint",
+            "default": "aerial"
+          }
+        },
+        "required": [
+          "image"
+        ],
+        "title": "Body_create_photo_api_v1_runs__run_id__photos_post",
+        "type": "object"
+      },
+      "Body_create_run_api_v1_runs_post": {
+        "properties": {
+          "extra": {
+            "anyOf": [
+              {
+                "items": {
+                  "contentMediaType": "application/octet-stream",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Внешние ссылки (XREF) и остальные чертежи комплекта (DXF или DWG). Исходные имена файлов сохраняются: по ним находятся ссылки основного; остальные склеиваются с ним",
+            "title": "Extra"
+          },
+          "file": {
+            "anyOf": [
+              {
+                "contentMediaType": "application/octet-stream",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Чертёж DXF или DWG; или street, но не оба",
+            "title": "File"
+          },
+          "inventory": {
+            "anyOf": [
+              {
+                "contentMediaType": "application/octet-stream",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Перечётная ведомость .xls или .xlsx: существующие деревья в квотах",
+            "title": "Inventory"
+          },
+          "layers": {
+            "anyOf": [
+              {
+                "items": {
+                  "contentMediaType": "application/octet-stream",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Слои ГИС: GeoJSON (.geojson, .json) или SHP в .zip (.shp, .shx, .dbf, .prj) - охранные зоны, здания и границы data.mos.ru, кадастр. Класс объектов - по config/geo_layers.yaml или атрибуту green_class; WGS 84 пересчитывается в систему чертежа",
+            "title": "Layers"
+          },
+          "overrides": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "JSON-объект параметров поверх профиля",
+            "title": "Overrides"
+          },
+          "profile": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Профиль параметров из /meta",
+            "title": "Profile"
+          },
+          "street": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Улица пилотного проекта из /streets (slug); или file",
+            "title": "Street"
+          }
+        },
+        "title": "Body_create_run_api_v1_runs_post",
+        "type": "object"
+      },
+      "CheckIn": {
+        "description": "Точка в координатах чертежа. Вид задаёт состав правил: нормы зависят от породы.",
+        "properties": {
+          "species": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Species"
+          },
+          "x": {
+            "title": "X",
+            "type": "number"
+          },
+          "y": {
+            "title": "Y",
+            "type": "number"
+          }
+        },
+        "required": [
+          "x",
+          "y"
+        ],
+        "title": "CheckIn",
+        "type": "object"
+      },
+      "CheckOut": {
+        "description": "Итог проверки точки: по нормам (verdict) и по месту (plantable) - это разные вопросы.",
+        "properties": {
+          "checks": {
+            "description": "Проверка каждого правила отступа: норма, замер, итог",
+            "items": {
+              "$ref": "#/components/schemas/RuleCheckOut"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "needs_barrier": {
+            "description": "Место допустимо только с корнезащитным (прикорневым) барьером",
+            "title": "Needs Barrier",
+            "type": "boolean"
+          },
+          "note": {
+            "default": "",
+            "description": "Причина по-русски, если место непригодно или вид здесь запрещён; нарушения отступов - в checks",
+            "title": "Note",
+            "type": "string"
+          },
+          "plantable": {
+            "description": "Посадочное место целиком на пригодном грунте внутри границы работ и не задевает препятствий, без учёта отступов от сетей и сооружений. Поэтому verdict forbidden при plantable true - точка на грунте, но ближе нормы к объекту",
+            "title": "Plantable",
+            "type": "boolean"
+          },
+          "verdict": {
+            "description": "Итог по нормам: allowed - посадка допустима, needs_approval - допустима при согласовании, forbidden - запрещена (ближе нормы к объекту, место непригодно или вид здесь запрещён)",
+            "title": "Verdict",
+            "type": "string"
+          }
+        },
+        "required": [
+          "verdict",
+          "plantable",
+          "needs_barrier"
+        ],
+        "title": "CheckOut",
+        "type": "object"
+      },
+      "ConverterOut": {
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "available"
+        ],
+        "title": "ConverterOut",
+        "type": "object"
+      },
+      "DraftOut": {
+        "description": "Current in-memory draft; artifacts remain the last successful export.",
+        "properties": {
+          "plan": {
+            "additionalProperties": true,
+            "title": "Plan",
+            "type": "object"
+          },
+          "quality": {
+            "additionalProperties": true,
+            "title": "Quality",
+            "type": "object"
+          },
+          "stale": {
+            "title": "Stale",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "plan",
+          "quality",
+          "stale"
+        ],
+        "title": "DraftOut",
+        "type": "object"
+      },
+      "EditIn": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "move",
+              "delete",
+              "add"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "placement_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Placement Id"
+          },
+          "species": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Species"
+          },
+          "x": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "X"
+          },
+          "y": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Y"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "EditIn",
+        "type": "object"
+      },
+      "EditsIn": {
+        "properties": {
+          "edits": {
+            "items": {
+              "$ref": "#/components/schemas/EditIn"
+            },
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Edits",
+            "type": "array"
+          }
+        },
+        "required": [
+          "edits"
+        ],
+        "title": "EditsIn",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HealthOut": {
+        "properties": {
+          "status": {
+            "const": "ok",
+            "default": "ok",
+            "title": "Status",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version"
+        ],
+        "title": "HealthOut",
+        "type": "object"
+      },
+      "MetaOut": {
+        "properties": {
+          "converters": {
+            "items": {
+              "$ref": "#/components/schemas/ConverterOut"
+            },
+            "title": "Converters",
+            "type": "array"
+          },
+          "default_profile": {
+            "title": "Default Profile",
+            "type": "string"
+          },
+          "profiles": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Profiles",
+            "type": "array"
+          },
+          "result_layers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Result Layers",
+            "type": "array"
+          },
+          "rules": {
+            "$ref": "#/components/schemas/RulesOut"
+          },
+          "species": {
+            "items": {
+              "$ref": "#/components/schemas/SpeciesOut"
+            },
+            "title": "Species",
+            "type": "array"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "default_profile",
+          "profiles",
+          "result_layers",
+          "rules",
+          "species",
+          "converters"
+        ],
+        "title": "MetaOut",
+        "type": "object"
+      },
+      "ObjectClass": {
+        "description": "Класс объекта подосновы, от которого считаются нормативные отступы.",
+        "enum": [
+          "utility.water",
+          "utility.sewer",
+          "utility.storm",
+          "utility.drain",
+          "utility.heat",
+          "utility.gas",
+          "utility.power_cable",
+          "utility.telecom",
+          "utility.unknown",
+          "utility.access",
+          "power_line_overhead",
+          "pole",
+          "curb",
+          "pavement_edge",
+          "fence",
+          "road",
+          "sidewalk",
+          "tram",
+          "railway",
+          "building",
+          "school",
+          "structure",
+          "slope",
+          "work_boundary",
+          "existing_tree",
+          "existing_shrub",
+          "existing_woodland",
+          "obstacle",
+          "zone.power_line",
+          "zone.gas",
+          "territory.street",
+          "territory.yard",
+          "territory.square",
+          "territory.park",
+          "territory.protected_green",
+          "territory.natural",
+          "lawn",
+          "contour",
+          "ignore",
+          "unknown"
+        ],
+        "title": "ObjectClass",
+        "type": "string"
+      },
+      "PhotoListOut": {
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "photos": {
+            "items": {
+              "$ref": "#/components/schemas/PhotoOut"
+            },
+            "title": "Photos",
+            "type": "array"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Почему фото делать нельзя, если нельзя",
+            "title": "Reason"
+          }
+        },
+        "required": [
+          "available",
+          "reason",
+          "photos"
+        ],
+        "title": "PhotoListOut",
+        "type": "object"
+      },
+      "PhotoOut": {
+        "description": "Фото участка по кадру 3D-вида: задание очереди и ссылки на картинки.",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "custom": {
+            "description": "Промпт написан в редакторе, а не собран сервисом",
+            "title": "Custom",
+            "type": "boolean"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "height": {
+            "title": "Height",
+            "type": "integer"
+          },
+          "hour": {
+            "title": "Hour",
+            "type": "number"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "modern": {
+            "description": "Современные московские фасады вместо условных",
+            "title": "Modern",
+            "type": "boolean"
+          },
+          "photo_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Увеличенное фото, когда оно готово",
+            "title": "Photo Url"
+          },
+          "raw_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Выход модели размером кадра",
+            "title": "Raw Url"
+          },
+          "scenery": {
+            "description": "Модель дорисовала фон и деревья, которых нет в плане",
+            "title": "Scenery",
+            "type": "boolean"
+          },
+          "season": {
+            "title": "Season",
+            "type": "string"
+          },
+          "seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seconds"
+          },
+          "shot": {
+            "description": "Подпись кадра, по которому сделано фото",
+            "title": "Shot",
+            "type": "string"
+          },
+          "shrubs": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Shrubs",
+            "type": "array"
+          },
+          "source_url": {
+            "title": "Source Url",
+            "type": "string"
+          },
+          "species": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Species",
+            "type": "array"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "state": {
+            "enum": [
+              "queued",
+              "running",
+              "succeeded",
+              "failed"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "upscaled": {
+            "title": "Upscaled",
+            "type": "boolean"
+          },
+          "viewpoint": {
+            "enum": [
+              "aerial",
+              "ground"
+            ],
+            "title": "Viewpoint",
+            "type": "string"
+          },
+          "width": {
+            "title": "Width",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "state",
+          "scenery",
+          "season",
+          "hour",
+          "viewpoint",
+          "species",
+          "shrubs",
+          "shot",
+          "modern",
+          "custom",
+          "width",
+          "height",
+          "created_at",
+          "started_at",
+          "finished_at",
+          "seconds",
+          "error",
+          "upscaled",
+          "source_url",
+          "photo_url",
+          "raw_url"
+        ],
+        "title": "PhotoOut",
+        "type": "object"
+      },
+      "PlanSummaryOut": {
+        "description": "Состояние плана после правки.\n\nstale означает, что файлы результата уже не соответствуют плану на экране: правки\nприняты, но DXF и объяснения пересобираются отдельной командой.",
+        "properties": {
+          "allowed": {
+            "title": "Allowed",
+            "type": "integer"
+          },
+          "needs_approval": {
+            "title": "Needs Approval",
+            "type": "integer"
+          },
+          "placements": {
+            "title": "Placements",
+            "type": "integer"
+          },
+          "rejected_by_edit": {
+            "description": "Посадки, которые именно эта правка перевела в отказ (перенос или добавление в место, запрещённое нормами), с причиной; пусто, если таких нет",
+            "items": {
+              "$ref": "#/components/schemas/RejectedByEditOut"
+            },
+            "title": "Rejected By Edit",
+            "type": "array"
+          },
+          "rejections": {
+            "title": "Rejections",
+            "type": "integer"
+          },
+          "stale": {
+            "title": "Stale",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "placements",
+          "allowed",
+          "needs_approval",
+          "rejections",
+          "stale",
+          "rejected_by_edit"
+        ],
+        "title": "PlanSummaryOut",
+        "type": "object"
+      },
+      "Problem": {
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "instance": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instance"
+          },
+          "status": {
+            "title": "Status",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "type": {
+            "default": "about:blank",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "status"
+        ],
+        "title": "Problem",
+        "type": "object"
+      },
+      "ProfileOut": {
+        "description": "Параметры профиля, которые показывает форма запуска.\n\nФорма заполняется ими и отправляет в overrides только изменённое человеком: иначе выбор\nпрофиля терялся под значениями формы по умолчанию.",
+        "properties": {
+          "curb_hedges": {
+            "title": "Curb Hedges",
+            "type": "boolean"
+          },
+          "flowerbeds": {
+            "description": "Цветники из многолетников на газоне у тротуара",
+            "title": "Flowerbeds",
+            "type": "boolean"
+          },
+          "lawns": {
+            "description": "Газоны на грунте, который посадки оставили свободным",
+            "title": "Lawns",
+            "type": "boolean"
+          },
+          "modes": {
+            "description": "Приёмы размещения: alley, lawn, fill",
+            "items": {
+              "type": "string"
+            },
+            "title": "Modes",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "planting_type": {
+            "description": "tree или shrub",
+            "title": "Planting Type",
+            "type": "string"
+          },
+          "root_barriers": {
+            "title": "Root Barriers",
+            "type": "boolean"
+          },
+          "shrub_fill": {
+            "description": "Группы кустарника на свободном газоне",
+            "title": "Shrub Fill",
+            "type": "boolean"
+          },
+          "shrub_groups": {
+            "title": "Shrub Groups",
+            "type": "boolean"
+          },
+          "shrub_rows": {
+            "title": "Shrub Rows",
+            "type": "boolean"
+          },
+          "spacing_m": {
+            "description": "Шаг посадки, м",
+            "title": "Spacing M",
+            "type": "number"
+          },
+          "understory": {
+            "title": "Understory",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "planting_type",
+          "spacing_m",
+          "modes",
+          "root_barriers",
+          "shrub_groups",
+          "shrub_rows",
+          "curb_hedges",
+          "understory",
+          "shrub_fill",
+          "lawns",
+          "flowerbeds"
+        ],
+        "title": "ProfileOut",
+        "type": "object"
+      },
+      "ProgressOut": {
+        "description": "Ход прогона: есть только пока он идёт.\n\nДоля и остаток - оценка по весам этапов и прошедшему времени; подоснова для карты\n(`basemap.geojson`) появляется в `artifacts` раньше остальных файлов.",
+        "properties": {
+          "elapsed_s": {
+            "description": "Секунд с начала расчёта",
+            "title": "Elapsed S",
+            "type": "number"
+          },
+          "eta_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Оценка остатка в секундах",
+            "title": "Eta S"
+          },
+          "fraction": {
+            "description": "Доля сделанного, 0..1",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Fraction",
+            "type": "number"
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Текущий этап или null до первого этапа",
+            "title": "Stage"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/StepOut"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "title": {
+            "description": "Название этапа для человека",
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stage",
+          "title",
+          "fraction",
+          "elapsed_s",
+          "eta_s",
+          "steps"
+        ],
+        "title": "ProgressOut",
+        "type": "object"
+      },
+      "PromptOut": {
+        "description": "Промпт, который уйдёт в модель при этих параметрах: для редактора в интерфейсе.",
+        "properties": {
+          "negative": {
+            "title": "Negative",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "negative"
+        ],
+        "title": "PromptOut",
+        "type": "object"
+      },
+      "RejectedByEditOut": {
+        "description": "Посадка, которую правка перевела в отказ.",
+        "properties": {
+          "placement_id": {
+            "description": "Идентификатор посадки; под ним же она в отказах плана",
+            "title": "Placement Id",
+            "type": "string"
+          },
+          "reason": {
+            "description": "Причина по-русски - то же, что ответ проверки точки для этого вида: note (место непригодно, вид здесь запрещён) и нарушенные нормы с пунктами актов",
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "placement_id",
+          "reason"
+        ],
+        "title": "RejectedByEditOut",
+        "type": "object"
+      },
+      "RuleCheckOut": {
+        "properties": {
+          "measured_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Measured M"
+          },
+          "object_class": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Object Class"
+          },
+          "outcome": {
+            "title": "Outcome",
+            "type": "string"
+          },
+          "rule_id": {
+            "title": "Rule Id",
+            "type": "string"
+          },
+          "threshold_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Threshold M"
+          }
+        },
+        "required": [
+          "rule_id",
+          "outcome"
+        ],
+        "title": "RuleCheckOut",
+        "type": "object"
+      },
+      "RulesOut": {
+        "properties": {
+          "fingerprint": {
+            "title": "Fingerprint",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "verified": {
+            "title": "Verified",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "verified",
+          "fingerprint"
+        ],
+        "title": "RulesOut",
+        "type": "object"
+      },
+      "RunListOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RunOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "RunListOut",
+        "type": "object"
+      },
+      "RunOut": {
+        "properties": {
+          "artifacts": {
+            "items": {
+              "$ref": "#/components/schemas/ArtifactOut"
+            },
+            "title": "Artifacts",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "overrides": {
+            "additionalProperties": true,
+            "title": "Overrides",
+            "type": "object"
+          },
+          "profile": {
+            "title": "Profile",
+            "type": "string"
+          },
+          "progress": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProgressOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Ход расчёта; null, пока прогон в очереди или уже закончен"
+          },
+          "source_name": {
+            "title": "Source Name",
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/RunState"
+          },
+          "summary": {
+            "additionalProperties": true,
+            "title": "Summary",
+            "type": "object"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "state",
+          "source_name",
+          "profile",
+          "overrides",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "RunOut",
+        "type": "object"
+      },
+      "RunState": {
+        "enum": [
+          "queued",
+          "running",
+          "succeeded",
+          "failed"
+        ],
+        "title": "RunState",
+        "type": "string"
+      },
+      "Season": {
+        "enum": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "type": "string"
+      },
+      "SemanticReviewIn": {
+        "additionalProperties": false,
+        "properties": {
+          "feature_classes": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ObjectClass"
+            },
+            "title": "Feature Classes",
+            "type": "object"
+          },
+          "label_roles": {
+            "additionalProperties": {
+              "enum": [
+                "soil",
+                "paved",
+                "ignore"
+              ],
+              "type": "string"
+            },
+            "title": "Label Roles",
+            "type": "object"
+          },
+          "source_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Source Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_sha256"
+        ],
+        "title": "SemanticReviewIn",
+        "type": "object"
+      },
+      "SpeciesOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "crown_diameter_m": {
+            "title": "Crown Diameter M",
+            "type": "number"
+          },
+          "name_lat": {
+            "title": "Name Lat",
+            "type": "string"
+          },
+          "name_ru": {
+            "title": "Name Ru",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name_ru",
+          "name_lat",
+          "crown_diameter_m"
+        ],
+        "title": "SpeciesOut",
+        "type": "object"
+      },
+      "StepOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Длительность завершённого этапа",
+            "title": "Ms"
+          },
+          "state": {
+            "enum": [
+              "done",
+              "active",
+              "pending"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "state"
+        ],
+        "title": "StepOut",
+        "type": "object"
+      },
+      "StreetOut": {
+        "description": "Улица пилотного проекта, подготовленная в каталоге на диске.",
+        "properties": {
+          "files": {
+            "title": "Files",
+            "type": "integer"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "size_mb": {
+            "title": "Size Mb",
+            "type": "number"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "number",
+          "title",
+          "files",
+          "size_mb"
+        ],
+        "title": "StreetOut",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      },
+      "Viewpoint": {
+        "enum": [
+          "aerial",
+          "ground"
+        ],
+        "type": "string"
+      }
+    }
+  },
+  "info": {
+    "description": "Прогон принимает DXF или DWG, строит план посадок на отдельных слоях GREEN_* и возвращает DXF, объяснения со ссылками на пункты НПА и отчёт о целостности исходных слоёв.",
+    "summary": "Автопроектирование озеленения улиц с учётом подземных сетей и норм.",
+    "title": "green API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "operationId": "health_api_v1_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Проверка работоспособности",
+        "tags": [
+          "system"
+        ]
+      }
+    },
+    "/api/v1/meta": {
+      "get": {
+        "operationId": "meta_api_v1_meta_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetaOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Сведения о сервисе: профили, нормы, виды",
+        "tags": [
+          "system"
+        ]
+      }
+    },
+    "/api/v1/profiles/{name}": {
+      "get": {
+        "description": "Параметры профиля для формы запуска: шаг, приёмы размещения, галочки этапов.",
+        "operationId": "profile_api_v1_profiles__name__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "title": "Name",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Параметры профиля",
+        "tags": [
+          "system"
+        ]
+      }
+    },
+    "/api/v1/runs": {
+      "get": {
+        "description": "Последние прогоны, новые первыми.",
+        "operationId": "list_runs_api_v1_runs_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunListOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Не найдено"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Файл слишком большой"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Данные не приняты"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Внутренняя ошибка сервиса"
+          }
+        },
+        "summary": "Список прогонов",
+        "tags": [
+          "runs"
+        ]
+      },
+      "post": {
+        "description": "Принять чертёж или улицу из каталога и поставить прогон в очередь.\n\nИсточник ровно один: свой чертёж (`file`, к нему комплект `extra`) или улица пилотного\nпроекта (`street`, её комплект уже лежит в каталоге). Статус: GET /runs/{id}.",
+        "operationId": "create_run_api_v1_runs_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_create_run_api_v1_runs_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Не найдено"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Файл слишком большой"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Данные не приняты"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Внутренняя ошибка сервиса"
+          }
+        },
+        "summary": "Запустить прогон",
+        "tags": [
+          "runs"
+        ]
+      }
+    },
+    "/api/v1/runs/demo": {
+      "post": {
+        "description": "Прогон встроенного фрагмента улицы Берзарина с профилем по умолчанию.\n\nФрагмент лежит в пакете: на стенде жюри датасета нет, а показывать сервис надо с\nпервого клика, не заставляя искать DXF. Статус: GET /runs/{id}.",
+        "operationId": "create_demo_run_api_v1_runs_demo_post",
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Не найдено"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Файл слишком большой"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Данные не приняты"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Внутренняя ошибка сервиса"
+          }
+        },
+        "summary": "Запустить демонстрационный прогон",
+        "tags": [
+          "runs"
+        ]
+      }
+    },
+    "/api/v1/runs/{run_id}": {
+      "delete": {
+        "description": "Удалить законченный прогон (готовый, упавший или прерванный) со всеми файлами:\nисходником, артефактами и состоянием правки.\n\nИдущий прогон - в очереди, считается или пересобирается после правки - не удаляется:\n409, файлы остаются на месте. Неизвестный или некорректный id - 404.",
+        "operationId": "delete_run_api_v1_runs__run_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Не найдено"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Состояние прогона изменилось"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Файл слишком большой"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Данные не приняты"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Внутренняя ошибка сервиса"
+          }
+        },
+        "summary": "Удалить прогон",
+        "tags": [
+          "runs"
+        ]
+      },
+      "get": {
+        "description": "Статус прогона, сводка и ссылки на артефакты.",
+        "operationId": "get_run_api_v1_runs__run_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Не найдено"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Файл слишком большой"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Данные не приняты"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Внутренняя ошибка сервиса"
+          }
+        },
+        "summary": "Статус прогона",
+        "tags": [
+          "runs"
+        ]
+      }
+    },
+    "/api/v1/runs/{run_id}/artifacts/{name}": {
+      "get": {
+        "description": "Скачать артефакт: result.dxf, plan.json, interpretations.csv и другие.\n\nУ прогона комплекта из нескольких DXF есть и merged_source.dxf - склеенный исходник, с\nкоторым сверен результат: `green verify merged_source.dxf result.dxf` повторяет сверку.\n\nТекстовые артефакты отдаются обычным ответом, а не FileResponse, намеренно. Granian\nумеет отправлять файл в обход ASGI-конвейера (расширение pathsend), и тогда сжатие\nmiddleware не применяется: подоснова Берзарина уехала бы в браузер на 12,9 МБ вместо\n1,3 МБ. Крупный result.dxf, наоборот, скачивают целиком и жать его незачем.",
+        "operationId": "get_artifact_api_v1_runs__run_id__artifacts__name__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "title": "Name",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Не найдено"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Файл слишком большой"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Данные не приняты"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Внутренняя ошибка сервиса"
+          }
+        },
+        "summary": "Скачать артефакт прогона",
+        "tags": [
+          "runs"
+        ]
+      }
+    },
+    "/api/v1/runs/{run_id}/check": {
+      "post": {
+        "description": "Проверить точку по нормам: тем же индексом ограничений, что и сам прогон.",
+        "operationId": "check_api_v1_runs__run_id__check_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Не найдено"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Состояние прогона изменилось"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Файл слишком большой"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Данные не приняты"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Внутренняя ошибка сервиса"
+          }
+        },
+        "summary": "Проверить точку посадки по нормам",
+        "tags": [
+          "edits"
+        ]
+      }
+    },
+    "/api/v1/runs/{run_id}/context": {
+      "get": {
+        "description": "Дома, деревья и дороги OpenStreetMap в кольце 450 м вокруг съёмки, в метрах чертежа.\n\nВнутри съёмки решает чертёж: дома карты, пересекающие дома чертежа, и деревья внутри\nпрямоугольника съёмки отброшены. Первый запрос идёт в Overpass (нужна сеть), ответ\nхранится в каталоге прогона. Нет сети - 503, 3D-вид остаётся без окружения.",
+        "operationId": "get_context_api_v1_runs__run_id__context_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {}
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Не найдено"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Файл слишком большой"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Данные не приняты"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Внутренняя ошибка сервиса"
+          }
+        },
+        "summary": "Город вокруг участка для 3D-вида",
+        "tags": [
+          "runs"
+        ]
+      }
+    },
+    "/api/v1/runs/{run_id}/draft": {
+      "get": {
+        "operationId": "draft_api_v1_runs__run_id__draft_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Не найдено"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Состояние прогона изменилось"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Файл слишком большой"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Данные не приняты"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Внутренняя ошибка сервиса"
+          }
+        },
+        "summary": "Текущий план с правками",
+        "tags": [
+          "edits"
+        ]
+      }
+    },
+    "/api/v1/runs/{run_id}/edits": {
+      "post": {
+        "description": "Применить правки к плану прогона. DXF при этом не переписывается.\n\nПосадка, которая после правки не проходит нормы (перенос или добавление в запретное\nместо), уходит в отказы плана, а не остаётся на слое посадок. Правка при этом принята и\nответ остаётся 200, но такие посадки перечислены в rejected_by_edit с причиной - той же,\nчто даёт проверка точки: нарушенные нормы с пунктами актов или непригодное место. В список\nпопадают только посадки этого запроса; пустой список - правка никого в отказ не увела.",
+        "operationId": "edit_api_v1_runs__run_id__edits_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanSummaryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Не найдено"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Состояние прогона изменилось"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Файл слишком большой"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Данные не приняты"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Внутренняя ошибка сервиса"
+          }
+        },
+        "summary": "Применить правки плана",
+        "tags": [
+          "edits"
+        ]
+      }
+    },
+    "/api/v1/runs/{run_id}/photos": {
+      "get": {
+        "description": "Фото прогона, новые сверху, и можно ли делать новые на этом сервере.",
+        "operationId": "list_photos_api_v1_runs__run_id__photos_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhotoListOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Не найдено"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Файл слишком большой"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Данные не приняты"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Внутренняя ошибка сервиса"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Сервис недоступен"
+          }
+        },
+        "summary": "Фото прогона",
+        "tags": [
+          "photos"
+        ]
+      },
+      "post": {
+        "description": "Поставить кадр в очередь модели. Статус: GET по адресу из Location.",
+        "operationId": "create_photo_api_v1_runs__run_id__photos_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_create_photo_api_v1_runs__run_id__photos_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhotoOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Не найдено"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Файл слишком большой"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Данные не приняты"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Внутренняя ошибка сервиса"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Сервис недоступен"
+          }
+        },
+        "summary": "Фото по кадру 3D-вида",
+        "tags": [
+          "photos"
+        ]
+      }
+    },
+    "/api/v1/runs/{run_id}/photos/prompt": {
+      "get": {
+        "description": "Промпт, который сервис соберёт для фото с этими параметрами: основа для редактора.",
+        "operationId": "photo_prompt_api_v1_runs__run_id__photos_prompt_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "scenery",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Scenery",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "modern",
+            "required": false,
+            "schema": {
+              "default": true,
+              "title": "Modern",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "season",
+            "required": false,
+            "schema": {
+              "default": "summer",
+              "enum": [
+                "spring",
+                "summer",
+                "autumn",
+                "winter"
+              ],
+              "title": "Season",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "hour",
+            "required": false,
+            "schema": {
+              "default": 11.0,
+              "maximum": 24,
+              "minimum": 0,
+              "title": "Hour",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "viewpoint",
+            "required": false,
+            "schema": {
+              "default": "aerial",
+              "enum": [
+                "aerial",
+                "ground"
+              ],
+              "title": "Viewpoint",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "species",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Species",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "shrubs",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Shrubs",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "buildings",
+            "required": false,
+            "schema": {
+              "default": true,
+              "title": "Buildings",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromptOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Не найдено"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Файл слишком большой"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Данные не приняты"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Внутренняя ошибка сервиса"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Сервис недоступен"
+          }
+        },
+        "summary": "Промпт фото",
+        "tags": [
+          "photos"
+        ]
+      }
+    },
+    "/api/v1/runs/{run_id}/photos/{photo_id}": {
+      "delete": {
+        "description": "Удалить фото вместе с кадром. Фото в очереди или в работе - 409.",
+        "operationId": "delete_photo_api_v1_runs__run_id__photos__photo_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "photo_id",
+            "required": true,
+            "schema": {
+              "title": "Photo Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Не найдено"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Файл слишком большой"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Данные не приняты"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Внутренняя ошибка сервиса"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Сервис недоступен"
+          }
+        },
+        "summary": "Удалить фото",
+        "tags": [
+          "photos"
+        ]
+      },
+      "get": {
+        "operationId": "get_photo_api_v1_runs__run_id__photos__photo_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "photo_id",
+            "required": true,
+            "schema": {
+              "title": "Photo Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhotoOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Не найдено"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Файл слишком большой"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Данные не приняты"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Внутренняя ошибка сервиса"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Сервис недоступен"
+          }
+        },
+        "summary": "Статус фото",
+        "tags": [
+          "photos"
+        ]
+      }
+    },
+    "/api/v1/runs/{run_id}/photos/{photo_id}/{kind}": {
+      "get": {
+        "description": "Кадр 3D-вида (source), выход модели (raw) или увеличенное фото (photo).",
+        "operationId": "get_photo_file_api_v1_runs__run_id__photos__photo_id___kind__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "photo_id",
+            "required": true,
+            "schema": {
+              "title": "Photo Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "source",
+                "raw",
+                "photo"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/jpeg": {},
+              "image/png": {}
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Не найдено"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Файл слишком большой"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Данные не приняты"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Внутренняя ошибка сервиса"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Сервис недоступен"
+          }
+        },
+        "summary": "Файл фото",
+        "tags": [
+          "photos"
+        ]
+      }
+    },
+    "/api/v1/runs/{run_id}/rebuild": {
+      "post": {
+        "description": "Переписать result.dxf и все артефакты по исправленному плану. Статус: GET /runs/{id}.\n\nЧерновик с нарушением финальной проверки (например, шаг до соседней посадки меньше\nнормы) не ставится в очередь: 422 с перечнем нарушений, прогон остаётся готовым.",
+        "operationId": "rebuild_api_v1_runs__run_id__rebuild_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanSummaryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Не найдено"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Состояние прогона изменилось"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Файл слишком большой"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Данные не приняты"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Внутренняя ошибка сервиса"
+          }
+        },
+        "summary": "Пересобрать DXF и отчёты по правкам",
+        "tags": [
+          "edits"
+        ]
+      }
+    },
+    "/api/v1/runs/{run_id}/review": {
+      "post": {
+        "operationId": "apply_review_api_v1_runs__run_id__review_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SemanticReviewIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Не найдено"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Файл слишком большой"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Данные не приняты"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Внутренняя ошибка сервиса"
+          }
+        },
+        "summary": "Применить уточнения новым прогоном",
+        "tags": [
+          "runs"
+        ]
+      }
+    },
+    "/api/v1/streets": {
+      "get": {
+        "description": "Улицы пилотного проекта, готовые к прогону.\n\nПустой список - обычное дело: каталог собирается из датасета, а датасет монтируется\nне везде. Прогон по улице запускается полем `street` в POST /runs.",
+        "operationId": "streets_api_v1_streets_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/StreetOut"
+                  },
+                  "title": "Response Streets Api V1 Streets Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Улицы пилотного проекта",
+        "tags": [
+          "system"
+        ]
+      }
+    }
+  },
+  "tags": [
+    {
+      "description": "Состояние сервиса и справочники для клиента.",
+      "name": "system"
+    },
+    {
+      "description": "Прогоны: загрузка DXF/DWG, статус, артефакты результата.",
+      "name": "runs"
+    },
+    {
+      "description": "Правка плана на карте: проверка точки, правки, пересборка.",
+      "name": "edits"
+    },
+    {
+      "description": "Фото участка по кадру 3D-вида: очередь генеративной модели, статус, файлы.",
+      "name": "photos"
+    }
+  ]
+}

@@ -1,0 +1,210 @@
+# Семантика имён без префикса XREF. Равноприоритетные противоречия требуют уточнения.
+# Блок-символ конкретнее слоя; внутри цели побеждает явный priority, а не порядок.
+# Совпадение имени — предположение, confirmed означает только наблюдение в пилоте.
+# Префикс (?:^|[|$]) допускает имена слоёв из привязанных XREF вида "file|Слой" и "file$0$Слой".
+# confirmed: true - слой видели в данных пилота 15.09.2026 (АСУ ОДХ 3-й Парковой, выгрузки
+# Геотреста Олимпийской деревни: tp - топоплан, up - подземные сети, pp - проектируемые сети,
+# kl - красные линии, brd - рамки и граница заказа).
+version: 1
+rules:
+  # Прочитанная геометрия оформления сохраняется; исключение является видимым правилом,
+  # которое можно переопределить, а не безвозвратной потерей в парсере.
+  - {pattern: "^DIMTXT(?:_|$)", target: block, object_class: ignore, confirmed: true,
+     reason: "блок текста размера: текст идёт в подписи, линии - оформление размера"}
+  # Листы Геотреста без смысла для посадки: kl - красные линии, edge - линии градостроительного
+  # регулирования (условные знаки «RL 1.1»...«RL 3.13» по легенде листа ИГДИ-Г). Их линии лежат
+  # на слое 0 и прежде выводились «контуром по геометрии» (39 тыс. объектов в 10 прогонах),
+  # деля газон на части. Чекпоинт 16.10.2026, п. 2. Цветная съёмка называет те же листы
+  # «цвет_output[..]_edgeN» (Наташинский, 382 тыс. объектов, 17.10.2026).
+  # Блоки легенды внутри листа «output[..]_edgeN$0$LEG21» - тоже (2-я Прядильная, Харьковская,
+  # Наташинский: 7,5 тыс. объектов, перепись 18.10.2026 - только внутри листов edge). Правило
+  # видит местное имя блока без префикса ссылки, поэтому «LEG21» отдельной строкой.
+  - {pattern: "^(?:цвет_)?output\\[[^\\]]*\\]_(?:\\S*kl|edge\\d+)$|^RL \\d|^LEG\\d+B?(?:_\\d+)?$", target: block, object_class: ignore,
+     confirmed: true, reason: "лист красных линий (kl) или линий градостроительного регулирования (edge, знаки RL): не покрытие, не сеть и не препятствие"}
+  # Блоки-символы: определяются по имени блока раньше, чем по слою.
+  - {pattern: "^(люк|решетка)$|^РСО_Люк_", target: block, object_class: utility.access, confirmed: true}
+  - {pattern: "опор[аы].*(освещени|контактн)|^фонарь$|^светофор$", target: block, object_class: pole, confirmed: true}
+
+  # Оформление и служебные слои любых чертежей: размеры, выноски, рамки, штампы условных знаков,
+  # разбивочные сетки. «Условные_штампы» Геотреста: до миллиона отрезков легенды.
+  - {pattern: "Условн\\w*_штампы|Размер|Выноск|Рамк(?!.*(?i:границ))|Штамп|Разбивочная сетка|^Сетка$|Оформление|ОФОРМЛЕНИЕ|Вспомогат|Координат|Номера|НУМДЕНДР|Вертикалк|вертикалка|Горизонтали|Отметки|GRADES",
+     object_class: ignore, confirmed: true,
+     reason: "оформление листа: размеры, выноски, рамки, штампы легенды, сетки, координаты, номера, горизонтали, отметки"}
+
+  # Выгрузка паспорта ОГХ / ЕГКО (чертёж жюри 236287, 08.10.2026): слои с английскими и
+  # транслитерированными именами без русских слов. Жюри запускало его только с JSON поверх
+  # профиля: BOUND - граница объекта (граница работ), DOROGA - край проезжей части линиями,
+  # DOM и EGKO_BUILDINGS - здания, ZABOR - ограждения, LAWN - газоны, «2.<покрытие>» -
+  # твёрдые покрытия площадок. Имена целиком: DOMINO или BOUNDARY_TEXT не берутся.
+  - {pattern: "(?:^|[|$])(?:BOUND|BOUNDARY|SITE_BOUNDARY|WORK_BOUNDARY)$", object_class: work_boundary, confirmed: true, priority: 10,
+     note: "BOUNDARY - граница участка у синтетических участков других команд (17.10.2026)"}
+  - {pattern: "(?:^|[|$])DOROGA$", geometry: line, object_class: curb, confirmed: true, priority: 10}
+  - {pattern: "(?:^|[|$])DOROGA$", geometry: area, object_class: road, confirmed: true, priority: 10}
+  - {pattern: "(?:^|[|$])(?:DOM|EGKO_BUILDINGS|Жилое)$", object_class: building, confirmed: true, priority: 10}
+  - {pattern: "(?:^|[|$])ZABOR$", object_class: fence, confirmed: true, priority: 10}
+  - {pattern: "(?:^|[|$])(?:LAWN|GROUND|GRASS)$", object_class: lawn, confirmed: true, priority: 10,
+     note: "GROUND - земля под озеленение у синтетических участков других команд (17.10.2026)"}
+  # green-atlas (other/, 17.10.2026): слои выгрузки OSM. GREEN_EXISTING - существующее озеленение:
+  # площади - газоны и скверы (грунт), круги - кроны существующих деревьев, линии - ряды деревьев
+  # без ширины (оформление). OSM_RAILWAY - железная дорога.
+  - {pattern: "(?:^|[|$_])GREEN_EXISTING$", geometry: circle, object_class: existing_tree, confirmed: true, priority: 10}
+  - {pattern: "(?:^|[|$_])GREEN_EXISTING$", geometry: point, object_class: existing_tree, confirmed: true, priority: 10}
+  - {pattern: "(?:^|[|$_])GREEN_EXISTING$", geometry: area, object_class: lawn, confirmed: true, priority: 9}
+  - {pattern: "(?:^|[|$_])GREEN_EXISTING$", geometry: line, object_class: ignore, confirmed: true, priority: 9,
+     reason: "ряд деревьев OSM линией без ширины: не граница покрытия"}
+  - {pattern: "(?:^|[|$_])(?:OSM_)?RAILWAYS?$", object_class: railway, confirmed: true, priority: 10}
+  # GreenCAD: GC_TEST_GREEN_ZONE - «точная копия границы работ для проверки интерфейса, не
+  # подтверждённая зелёная зона» (их materials/dxf_examples/README.md).
+  - {pattern: "(?:^|[|$_])TEST_GREEN_ZONE$", object_class: ignore, confirmed: true, priority: 10,
+     reason: "тестовая копия границы работ GreenCAD: не зона озеленения"}
+  - {pattern: "(?:^|[|$])EGKO_ROADS$", object_class: road, confirmed: true, priority: 10}
+  - {pattern: "(?:^|[|$])2\\.(?:Асфальт|Плитка|Брусчатка|Резиновая крошка|Песчанное покрытие|Песчано-гравийная смесь|Щебеночное|Гравийное|Гранитное|Пластиковое|Каменное|Искуственная тарва)$",
+     object_class: sidewalk, confirmed: true, priority: 10, note: "покрытия площадок и дорожек паспорта ОГХ"}
+  - {pattern: "(?:^|[|$])[A-Z_]+_NUM_TXT$", object_class: ignore, confirmed: true, priority: 10,
+     reason: "номера растений, цветников и газонов паспорта ОГХ: подписи"}
+
+  # Дендрологические изыскания проектировщиков (ИП_*.dwg, слои «!!!_1. Дендра_*»): сохранить -
+  # блоки существующих деревьев, вырубка - деревья под снос, остальное подписи.
+  - {pattern: "Дендра_сохранить", object_class: existing_tree, confirmed: true, priority: 10}
+  - {pattern: "Дендра_|Дендро\\w* Выноски|Дендроплан \\(существующие", object_class: ignore, confirmed: true,
+     reason: "подписи дендроплана и деревья под снос; сохраняемые деревья - правило «Дендра_сохранить»"}
+
+  # Генпланы проектировщиков (АПОТ, слои «ДВ_ГП_*», «_АД_*», «Борт ...»): проектные борта,
+  # покрытия смежных территорий штриховками, газоны, граница работ.
+  # План покрытий «ДВ_ПП_*» (Берзарина): «X_У за счет Y» это устройство X на месте Y, класс по X;
+  # «_Р» ремонт существующего покрытия. Кандидат класса по X; положительный газон
+  # с описанием работ дополнительно требует уточнения стадии в classification.py.
+  - {pattern: "ДВ_ПП_Газон_[РУ]", object_class: lawn, confirmed: true, priority: 10}
+  - {pattern: "ДВ_ПП_Тип\\d+_[РУ]_?ПЧ|ДВ_ПП_Тип\\d+_Р_покрытия_ПЧ", object_class: road, confirmed: true, priority: 10}
+  # ПЧ создаётся на месте тротуара: целевой материал стоит до «за».
+  # Узкое семейство наблюдённых имён; другие переходы остаются прежним правилам.
+  - {pattern: '^ДВ_ПП_Тип\d+_ПЧ(?: местные| проездов и стоянок)? за Тротуар(?: АБ| плитку)?$', object_class: road, confirmed: true, priority: 10}
+  - {pattern: "ДВ_ПП_Тип\\d+_[РУ]_?ТР|ДВ_ПП_Тип\\d+_Р ТР|ДВ_ПП_Ремонт плитки", object_class: sidewalk, confirmed: true, priority: 10}
+  # План покрытий «ДВ_ПП_ДО_*» (Харьковская): «Тип2_Ремонт_покрытия_ПЧ», «Тип4_Устройство_уширений» -
+  # проезжая часть; «Тип5_Замена_покрытия_трот», «Тип9_Устройство_трот», «Устройство_площадки» -
+  # твёрдое покрытие. Штриховки - полигоны: посадка внутри них запрещена нормой до края.
+  # Имя с упоминанием газона («на месте газона», «газон уничтож») - переход покрытия, стадию
+  # решает словарь (проектная грамматика), а в режиме проверки - человек; правило его не берёт.
+  - {pattern: "ДВ_ПП_ДО_(?!.*(?i:газон))Тип\\w*_(ПЧ|Ремонт_покрытия_ПЧ|Устройство_уширений)", object_class: road, confirmed: true, priority: 10}
+  - {pattern: "ДВ_ПП_ДО_(?!.*(?i:газон))Тип\\w*_(трот|Капремонт_трот|Устройство_площадки)", object_class: sidewalk, confirmed: true, priority: 10}
+  - {pattern: "Устройство покр\\. ТЕРРАВЕЙ|покрытия детских и спортивных площадок|Восстанавливаемое плиточное|Замена а_б покрытия тротуара|конструкции тротуара",
+     object_class: sidewalk, confirmed: true, note: "твёрдое покрытие дорожек и площадок"}
+  # Колодцы и камеры на генпланах проектировщиков: «_ГП_В1/К1/ТС/Г колодцы_сущ.», «_ГП_СК СУЩ», дождеприёмники.
+  - {pattern: "колодц|колодец|Дождеприемник|СК СУЩ", object_class: utility.access, confirmed: true}
+  - {pattern: "Веншахт|Вент\\. шахта", object_class: structure, confirmed: true, note: "вентиляционные шахты метро и теплосети"}
+  - {pattern: "Борт|kerb|^БР \\d", object_class: curb, confirmed: true}
+  - {pattern: "СМЕЖ_ПЧ|_ПЧ$|Проезжая часть", object_class: road, confirmed: true}
+  - {pattern: "СМЕЖ_ТРОТ|Тротуар|_АБ ТР", object_class: sidewalk, confirmed: true}
+  - {pattern: "Газон|ГЗН", object_class: lawn, confirmed: true}
+  - {pattern: "Граница работ", object_class: work_boundary, confirmed: true}
+  - {pattern: "Трамвайные линии", object_class: tram, confirmed: true}
+  - {pattern: "Подземный переход", object_class: structure, confirmed: true}
+  - {pattern: "_НО_Опора|Опора_КО|СУЩ\\.ОПОРА|нумерация опор", object_class: pole, confirmed: true}
+  - {pattern: "ЭН_Труб|ЭС_Футляр|Трубы НО|_КЛ 0\\.4|ЭС_КЛ", object_class: utility.power_cable, confirmed: true}
+  - {pattern: "разметка|Разметка|_знаки|Знаки", object_class: ignore, confirmed: true,
+     reason: "разметка лежит на покрытии, ограничение даёт само покрытие; стойки, нарисованные условным знаком, решает словарь знаков раньше слоя"}
+  # Разметка пешеходного перехода (1.14.1 - «зебра»): Песчаный, Наташинский (18.10.2026).
+  - {pattern: "traffic line|(?:^|[^а-я])ПЕШ\\.?\\s*переход", object_class: ignore, confirmed: true,
+     reason: "разметка пешеходного перехода на проезжей части: ограничение даёт покрытие"}
+  # Внешняя ссылка подземных сетей из MicroStation: слои Level N без смысла, вид сети не указан
+  # (Харьковская, «Доп подземка», 18.10.2026). Блок решает раньше слоя.
+  - {pattern: "подземк", target: block, object_class: utility.unknown, confirmed: true,
+     note: "вид сети не указан: отступы неизвестной сети до уточнения"}
+
+  # АСУ ОДХ: номер классификатора в начале имени слоя.
+  - {pattern: "(?:^|[|$])13\\s*Проезжие части", object_class: road, confirmed: true}
+  - {pattern: "(?:^|[|$])14\\s*Тротуары", object_class: sidewalk, confirmed: true}
+  - {pattern: "(?:^|[|$])15\\s*Бортовые камни", object_class: curb, confirmed: true}
+  - {pattern: "(?:^|[|$])20\\s*Трамвайные пути", object_class: tram, confirmed: true}
+  - {pattern: "(?:^|[|$])8\\s*Люки", object_class: utility.access, confirmed: true}
+  - {pattern: "(?:^|[|$])(5\\s*Остановки|7\\s*Малые архитектурные|9\\s*Инженерные сооружения)", object_class: structure, confirmed: true}
+  - {pattern: "(?:^|[|$])(10\\s*Знаки)", object_class: ignore, confirmed: true,
+     reason: "дорожные знаки АСУ ОДХ: условные знаки решает словарь знаков раньше слоя, простые линии слоя - рисунок знаков"}
+  - {pattern: "(?:^|[|$])Объекты дорожного хозяйства$", object_class: work_boundary, confirmed: true, note: "контур объекта АСУ ОДХ"}
+  - {pattern: "(?:^|[|$])(Штиховка|Подписи$)", object_class: ignore, confirmed: true,
+     reason: "штриховка покрытий АСУ ОДХ (контуры дают слои покрытий) и подписи"}
+
+  # Воздушные линии раньше кабелей: «Возд линии телеграф» в топоплане не подземная сеть.
+  - {pattern: "Возд\\w*\\s+лини", object_class: power_line_overhead, confirmed: true}
+
+  # Геотрест up/pp: подземные сети (проектируемые учитываются так же, как существующие).
+  - {pattern: "Кабель связи", object_class: utility.telecom, confirmed: true}
+  - {pattern: "Водопровод", object_class: utility.water, confirmed: true}
+  - {pattern: "Канализация", object_class: utility.sewer, confirmed: true}
+  - {pattern: "Водосток", object_class: utility.storm, confirmed: true}
+  - {pattern: "Дренаж", object_class: utility.drain, confirmed: true}
+  - {pattern: "Теплосеть", object_class: utility.heat, confirmed: true}
+  - {pattern: "Газопровод", object_class: utility.gas, confirmed: true}
+  - {pattern: "Кабель электрический|Кабели|Кабель защиты", object_class: utility.power_cable, confirmed: true}
+  - {pattern: "Общий коллектор|Подземные коммуникации|Трубопроводы", object_class: utility.unknown, confirmed: true,
+     note: "тип не указан: требуется уточнение; проектные 2 м не гарантируют безопасность"}
+
+  # Геотрест tp: топоплан. На 3-й Парковой слои с префиксом «Топо_», сети с «Сущ_Сети_».
+  - {pattern: "Бортовой камень", object_class: curb, confirmed: true}
+  - {pattern: "(?:^|[|$]|Топо_)(Здания|Части зданий)$", object_class: building, confirmed: true}
+  - {pattern: "Отдельно стоящее дерево", object_class: existing_tree, confirmed: true,
+     note: "штрихи условного знака (дуга, эллипс, линии) вокруг ствола"}
+  # Название слоя неоднозначно: знак 273 кустарниковой полосы распознаётся по рисунку
+  # в shrub_strips.py до группировки остальных отметок; кружки не доказывают число стволов.
+  - {pattern: "Полоса деревьев", geometry: circle, object_class: existing_tree, confirmed: true}
+  - {pattern: "Полоса деревьев", geometry: point, object_class: existing_tree, confirmed: true}
+  - {pattern: "Полоса деревьев", geometry: line, object_class: lawn, confirmed: true}
+  # REGION на этом слое тоже может быть точкой условного знака. Без рисунка
+  # и радиусов тип полосы не установлен; это не подтверждённый отдельный ствол.
+  - {pattern: "Полоса деревьев", geometry: area, object_class: existing_tree, confirmed: true}
+  - {pattern: "(?:^|[|$]|Топо_)(Колодцы|Люки|Решетки)$", object_class: utility.access, confirmed: true}
+  - {pattern: "(?:^|[|$]|Топо_)(Фонари|Столбы|Светофоры)$|Опоры конта", object_class: pole, confirmed: true}
+  - {pattern: "(?:^|[|$]|Топо_)ЛЭП$", object_class: power_line_overhead, confirmed: true}
+  - {pattern: "Граница растительности|Леса и газоны", object_class: lawn, confirmed: true}
+  - {pattern: "(?:^|[|$]|Топо_)(Навесы|Павильоны|Спец сооружения)$", object_class: building, confirmed: true,
+     note: "наружная стена здания и сооружения"}
+  - {pattern: "(?:^|[|$]|Топо_)(Парапеты|Лестницы набережных|Мосты)$", object_class: structure, confirmed: true}
+  - {pattern: "(?:^|[|$]|Топо_)(Вышки|Громоотвод)$", object_class: pole, confirmed: true}
+  # Препятствия на земле (перепись слоёв 19 улиц, 25.09.2026): посадки нет ни на них, ни
+  # внутри замкнутого контура; отступ - правила R-OBST-*.
+  - {pattern: "(?:^|[|$]|Топо_)(Крыльца|Фонтаны|Памятники|Береговая линия)$", object_class: obstacle, confirmed: true}
+  - {pattern: "(?:^|[|$]|Топо_)Вентиляторы$", object_class: structure, confirmed: true,
+     note: "вентиляционные киоски подземных сооружений"}
+  - {pattern: "(?:^|[|$]|Топо_)Выгребные ямы$", object_class: utility.sewer, confirmed: true}
+  - {pattern: "(?:^|[|$]|Топо_)Трубы$|Трубы под дорогами", object_class: utility.unknown, confirmed: true}
+  # Слои топоплана, которых словарь не знал (перепись слоёв 19 улиц, 25.09.2026). Смысл взят
+  # из картинок слоя и подписей рядом с его линиями по всем улицам (docs/notes/32).
+  # Контур площадки - граница покрытия, как «Граница улицы»; внутри подписи СПЕЦ.ПОКР., ГРАВИЙ,
+  # рядом ДЕТ.ПЛ., СПОРТ ПЛ. (14 улиц, 9396 объектов).
+  - {pattern: "(?:^|[|$]|Топо_)Граница площадки$", object_class: pavement_edge, confirmed: true}
+  # Предметы на земле с подписью: велопарковки, лифты, бытовки, деревянные настилы, клумбы,
+  # гаражи, летние кафе, трибуны; траншеи и навалы грунта; столбики-указатели подземных сетей
+  # (сама сеть - слоями сетей); башенные краны. Посадки нет ни на них, ни внутри контура.
+  - {pattern: "(?:^|[|$]|Топо_)(Топографические объекты|Грунты|Указатель подз коммуникаций|Подъемные краны)$",
+     object_class: obstacle, confirmed: true}
+  - {pattern: "(?:^|[|$]|Топо_)Платформы ЖД$", object_class: structure, confirmed: true}
+  # Коллектор водостока: стенки двумя линиями и ось (Нижние Поля, Песчаный, Макеева).
+  - {pattern: "Водосточный коллектор", object_class: utility.storm, confirmed: true}
+  - {pattern: "(?:^|[|$]|Топо_)Территории$", object_class: ignore, confirmed: true,
+     reason: "контуры территорий: стройплощадки, склады, навалы на момент съёмки и зоны регулирования застройки - временное или правовое, а не предмет на земле; бытовки, траншеи, ограды и покрытия внутри нарисованы своими слоями"}
+  - {pattern: "Железные дороги", object_class: railway, confirmed: true}
+  - {pattern: "Топливопровод", object_class: utility.unknown, confirmed: true,
+     note: "продуктопровод: отдельной строки нормы нет, требуется уточнение"}
+  - {pattern: "(?:^|[|$]|Топо_)(Геодезические пункты)$", object_class: ignore, confirmed: true,
+     reason: "знак пункта съёмочного обоснования; охранная зона пункта не учитывается - требует уточнения"}
+  # Барьеры карты покрытий: «Граница улицы» это граница покрытий с подписями материала («А», «Ц», «ПЛ»).
+  # «Граница площадки» - контур детской, спортивной, хозяйственной площадки со своим покрытием
+  # («ДЕТ.ПЛ. СПЕЦ.ПОКРЫТИЕ»). Пока слой был в ignore, грунт газона на карте покрытий затекал
+  # внутрь площадки, и на Харьковской группы кустарника встали на детскую площадку (23.09.2026).
+  - {pattern: "Граница улицы|Граница площадки", object_class: pavement_edge, confirmed: true}
+  - {pattern: "(?:^|[|$]|Топо_)Ограды$", object_class: fence, confirmed: true}
+  # Условный знак откоса Геотреста: бровка и штрихи до подошвы. Табл. 9.1 СП 42 меряет от
+  # подошвы; сервис меряет до любого элемента знака, это строже: на теле откоса посадок нет.
+  - {pattern: "Откос", object_class: slope, confirmed: true,
+     note: "Откосы, Топо_Откосы, Новый_Откосы, ДВ_ГП_Откос, Укрепление откосов"}
+  - {pattern: "Горизонтали|Пояснительные|Номер дома|Внутреннее заполнение",
+     object_class: ignore, confirmed: true,
+     reason: "рельеф горизонталями, пояснительные надписи, номера домов, заполнение контуров - оформление"}
+
+  # Геотрест kl и brd.
+  - {pattern: "Красные линии", object_class: ignore, confirmed: true,
+     reason: "граница планировки, а не предмет на земле"}
+  # Имена 0, Layer1 и 0_геоподоснова не несут смысла: требуется уточнение.
+  - {pattern: "Граница заказа", object_class: work_boundary, confirmed: true}
+  - {pattern: "Координатные кресты|(?:^|[|$])Рамки$|Подписи рамок", object_class: ignore, confirmed: true,
+     reason: "оформление листа: координатные кресты и рамки"}
