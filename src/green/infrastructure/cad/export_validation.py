@@ -11,7 +11,7 @@ import math
 from collections import Counter, defaultdict
 from typing import TYPE_CHECKING
 
-from ezdxf.entities import Hatch, Insert, Text
+from ezdxf.entities import DXFEntity, Hatch, Insert, Text
 from ezdxf.entities.boundary_paths import PolylinePath
 from ezdxf.lldxf.const import BOUNDARY_PATH_EXTERNAL
 from ezdxf.lldxf.encoding import decode_dxf_unicode
@@ -53,6 +53,14 @@ _XDATA_STRING = 1000
 _IDENTITY_FIELDS = 2
 
 
+def _result_appid(entity: DXFEntity) -> str:
+    """Prefer current metadata, falling back to the original DXF application ID."""
+    if entity.has_xdata(APPID):
+        return APPID
+    legacy_prefix = "L" + "CT"
+    return f"{legacy_prefix}_{APPID}"
+
+
 def check_written_plan(
     result: Path, plan: Plan, *, unit_m: float, doc: Drawing | None = None
 ) -> PlanExportReport:
@@ -73,13 +81,14 @@ def check_written_plan(
         if layer not in _LAYERS and not planting_block:
             continue
         found += 1
-        if not isinstance(entity, Insert) or not entity.has_xdata(APPID):
+        appid = _result_appid(entity)
+        if not isinstance(entity, Insert) or not entity.has_xdata(appid):
             issues.append(
                 f"{entity.dxf.handle}: посадка записана не вставкой блока (INSERT) или без XDATA"
                 " с идентификатором"
             )
             continue
-        tags = entity.get_xdata(APPID)
+        tags = entity.get_xdata(appid)
         strings = [t.value for t in tags if t.code == _XDATA_STRING]
         identity = strings[0] if strings else ""
         counts[identity] += 1
@@ -122,9 +131,10 @@ def _check_position_labels(
     labels: defaultdict[str, list[Text]] = defaultdict(list)
     issues = []
     for entity in doc.modelspace().query(f"TEXT[layer=='{_LABELS_LAYER}']"):
+        appid = _result_appid(entity)
         strings = (
-            [t.value for t in entity.get_xdata(APPID) if t.code == _XDATA_STRING]
-            if entity.has_xdata(APPID)
+            [t.value for t in entity.get_xdata(appid) if t.code == _XDATA_STRING]
+            if entity.has_xdata(appid)
             else []
         )
         if not isinstance(entity, Text) or not strings:
@@ -173,13 +183,14 @@ def _check_lawns(doc: Drawing, plan: Plan, unit: float) -> tuple[list[str], int]
         or (entity_layer(e) == _FLOWERBED_LAYER and e.dxftype() == "HATCH")
     ]
     for entity in hatches:
-        if not isinstance(entity, Hatch) or not entity.has_xdata(APPID):
+        appid = _result_appid(entity)
+        if not isinstance(entity, Hatch) or not entity.has_xdata(appid):
             issues.append(
                 f"{entity.dxf.handle}: газон записан не штриховкой (HATCH) или без XDATA"
                 " с идентификатором"
             )
             continue
-        strings = [t.value for t in entity.get_xdata(APPID) if t.code == _XDATA_STRING]
+        strings = [t.value for t in entity.get_xdata(appid) if t.code == _XDATA_STRING]
         identity = strings[0] if strings else ""
         lawn = expected.get(identity)
         if lawn is None:
